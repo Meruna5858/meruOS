@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meruOS — a notch and a dock for Windows</title>
+<meta name="description" content="meruOS replaces the Windows taskbar with a spring-animated notch and dock. Free and open source.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d13">
+<meta property="og:title" content="meruOS — a notch and a dock for Windows">
+<meta property="og:description" content="A spring-animated notch and dock that replace your Windows taskbar. Free and open source.">
+<meta property="og:image" content="assets/desktop-150.webp">
+<link rel="icon" type="image/svg+xml" href="assets/meruos-mark.svg">
+<style>
+  :root {
+    --bg: #0b0d13;
+    --bg-2: #11141d;
+    --card: #151926;
+    --line: #262c3d;
+    --text: #f2f3f7;
+    --muted: #a3a9bb;
+    --accent: #7c9cff;
+    --accent-2: #ffb86b;
+    --radius: 18px;
+    --maxw: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 ui-rounded, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: #a9bcff; }
+  .wrap { width: min(var(--maxw), 100% - 40px); margin-inline: auto; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+  /* top bar: a tiny notch of its own */
+  .topbar { display: flex; justify-content: center; padding-top: 14px; }
+  .pill {
+    display: flex; align-items: center; gap: 18px;
+    padding: 8px 18px; border-radius: 0 0 22px 22px;
+    background: #000; border: 1px solid var(--line); border-top: 0;
+    font-size: 14px;
+  }
+  .pill a { color: var(--text); text-decoration: none; }
+  .pill a:hover { color: var(--accent); }
+  .pill .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .pill img { width: 20px; height: 20px; }
+
+  /* hero */
+  .hero { text-align: center; padding: 72px 0 40px; }
+  .eyebrow { color: var(--accent-2); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+  h1 {
+    margin: 14px 0 12px;
+    font-size: clamp(48px, 9vw, 96px);
+    line-height: 1.02; letter-spacing: -.03em;
+  }
+  h1 span { background: linear-gradient(120deg, #fff 30%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: clamp(17px, 2.2vw, 21px); max-width: 640px; margin: 0 auto 34px; }
+
+  .cta { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 30px; border-radius: 999px;
+    background: var(--text); color: #0b0d13; font-weight: 700; font-size: 18px;
+    text-decoration: none; border: 0; cursor: pointer;
+    box-shadow: 0 0 0 0 rgba(124,156,255,.5);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { color: #0b0d13; transform: translateY(-2px); box-shadow: 0 10px 40px -8px rgba(124,156,255,.6); }
+  .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .btn svg { width: 22px; height: 22px; }
+  .meta { color: var(--muted); font-size: 14px; min-height: 1.6em; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; font-size: 14px; }
+
+  /* screenshot */
+  .shot { margin: 24px auto 0; position: relative; }
+  .shot::before {
+    content: ""; position: absolute; inset: 6% 8% -4%;
+    background: radial-gradient(60% 60% at 50% 50%, rgba(255,150,80,.35), transparent 70%);
+    filter: blur(50px); z-index: 0;
+  }
+  .shot img {
+    position: relative; z-index: 1; display: block; width: 100%; height: auto;
+    border-radius: 22px; border: 1px solid var(--line);
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.8);
+  }
+
+  section { padding: 76px 0 0; }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 620px; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 16px; }
+  .two figure { margin: 0; }
+  .two img { width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--line); background: #000; }
+  .two figcaption { color: var(--muted); font-size: 14px; text-align: center; padding-top: 8px; }
+
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ol.steps li {
+    counter-increment: s; position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px 18px 66px;
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 20px; top: 16px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #0b0d13; font-weight: 800;
+    display: grid; place-items: center;
+  }
+
+  .note {
+    background: var(--bg-2); border: 1px solid var(--line); border-left: 4px solid var(--accent-2);
+    border-radius: 12px; padding: 18px 20px; color: var(--muted); font-size: 15px;
+  }
+  .note strong { color: var(--text); }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 14px; }
+  pre { background: #07080d; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: #dfe3ee; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+
+  footer { margin-top: 90px; padding: 34px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn { transition: none; }
+  }
+  @media (max-width: 560px) {
+    .pill { gap: 12px; padding: 8px 14px; }
+    .hero { padding-top: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <nav class="pill" aria-label="Main">
+    <a class="brand" href="#top"><img src="assets/meruos-mark.svg" alt="" width="20" height="20"> meruOS</a>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a id="repo-link" href="#">GitHub</a>
+  </nav>
+</div>
+
+<main id="top">
+  <header class="hero wrap">
+    <div class="eyebrow">For Windows 10 &amp; 11</div>
+    <h1><span>meruOS</span></h1>
+    <p class="lead">A spring-animated notch and a dock that replace your taskbar. Free and open source.</p>
+
+    <div class="cta">
+      <a id="download" class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+        <span id="download-label">Download for Windows</span>
+      </a>
+      <div id="meta" class="meta" role="status" aria-live="polite">Looking for the latest release…</div>
+      <div class="links">
+        <a id="portable" href="#" hidden>Portable .zip</a>
+        <a id="deb" href="#" hidden>Linux .deb</a>
+        <a id="sums" href="#" hidden>SHA256 checksums</a>
+        <a id="notes" href="#" hidden>Release notes</a>
+        <a id="all" href="#">All releases</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap shot">
+    <img src="assets/desktop-150.webp" width="2000" height="1125" alt="The meruOS notch at the top and the dock at the bottom of a Windows desktop">
+  </div>
+
+  <section id="features" class="wrap">
+    <h2>Your desktop, rearranged</h2>
+    <p class="sub">One notch on top for the things you check, one dock at the bottom for the things you open.</p>
+    <div class="grid">
+      <article class="card"><h3>A notch that does things</h3><p>Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island.</p></article>
+      <article class="card"><h3>A dock that replaces your taskbar</h3><p>Mirrors your real taskbar: the same pinned apps in the same order, with real icons and a dot on apps that want your attention.</p></article>
+      <article class="card"><h3>Native where it counts</h3><p>The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task.</p></article>
+      <article class="card"><h3>Out of your way</h3><p>Fixed, Smart or Peek modes. Both stay hidden over fullscreen games, with a game mode that also removes the input hooks.</p></article>
+      <article class="card"><h3>Made for your setup</h3><p>Every monitor, one monitor or a specific one. Solid, glass or Material You styles with your own accent color, in eight languages.</p></article>
+      <article class="card"><h3>Light on the system</h3><p>Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them.</p></article>
+    </div>
+    <div class="two">
+      <figure><img src="assets/island.webp" alt="The meruOS notch expanded" loading="lazy"><figcaption>The notch</figcaption></figure>
+      <figure><img src="assets/dock.webp" alt="The meruOS dock" loading="lazy"><figcaption>The dock</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install" class="wrap">
+    <h2>Install in a minute</h2>
+    <p class="sub">No account, no telemetry.</p>
+    <ol class="steps">
+      <li><strong>Download</strong> the installer with the button at the top of this page.</li>
+      <li><strong>Choose</strong> “Just me” or “All users”. An all-users install asks for administrator permission once.</li>
+      <li><strong>Start meruOS.</strong> After a short splash the notch and dock appear together. Uninstalling puts your taskbar back.</li>
+    </ol>
+
+    <div class="note" style="margin-top:22px">
+      <strong>About Windows warnings.</strong> meruOS is not code-signed, because signing certificates are expensive. Windows SmartScreen or your antivirus may warn about a new build. The source code is open, so you can read it or build it yourself, and every release lists SHA256 checksums.
+      <details>
+        <summary>Verify your download</summary>
+        <p>Compare the output of this command with the matching line in <code>SHA256SUMS.txt</code>:</p>
+        <pre><code>Get-FileHash .\meruOS-Setup-&lt;version&gt;.exe -Algorithm SHA256</code></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>meruOS</strong> is free software under the <a id="license-link" href="#">GNU GPL v3</a>.</p>
+    <p>meruOS is a customized fork of <a href="https://github.com/kua8/Nectar">Nectar</a> by kua8, which began as a fork of <a href="https://github.com/SehajveerSingh2005/bloom">Bloom</a> by Sehajveer Singh. Thanks to both projects and their contributors.</p>
+    <p><a id="source-link" href="#">Source code on GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Only needed when the site is NOT served from <user>.github.io/<repo>
+  // (for example on a custom domain). Format: "your-username/your-repo".
+  var REPO_OVERRIDE = "Meruna5858/meruOS";
+
+  function detectRepo() {
+    if (REPO_OVERRIDE) return REPO_OVERRIDE;
+    var m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+    if (!m) return null;
+    var first = location.pathname.split("/").filter(Boolean)[0];
+    if (first && first.indexOf(".") === -1) return m[1] + "/" + first;
+    return m[1] + "/" + m[1] + ".github.io";
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function show(el, href) { el.href = href; el.hidden = false; }
+  function mb(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
+  function when(iso) {
+    try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+    catch (e) { return ""; }
+  }
+
+  var repo = detectRepo();
+  var btn = $("download"), label = $("download-label"), meta = $("meta");
+
+  if (!repo) {
+    meta.textContent = "Set REPO_OVERRIDE in index.html to enable downloads.";
+    return;
+  }
+
+  var base = "https://github.com/" + repo;
+  $("repo-link").href = base;
+  $("source-link").href = base;
+  $("license-link").href = base + "/blob/HEAD/LICENSE";
+  $("all").href = base + "/releases";
+  btn.href = base + "/releases/latest";
+  btn.removeAttribute("aria-disabled");
+
+  fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rel) {
+      var assets = rel.assets || [];
+      function pick(re) { return assets.filter(function (a) { return re.test(a.name); })[0]; }
+      var setup = pick(/^meruOS-Setup-.*\.exe$/i) || pick(/setup.*\.exe$/i);
+      var portable = pick(/portable.*\.zip$/i);
+      var deb = pick(/\.deb$/i);
+      var sums = pick(/^SHA256SUMS\.txt$/i);
+
+      if (setup) {
+        btn.href = setup.browser_download_url;
+        label.textContent = "Download for Windows";
+        meta.textContent = (rel.tag_name || "") + " · " + mb(setup.size) + " · " + when(rel.published_at);
+      } else {
+        meta.textContent = (rel.tag_name || "Latest release") + " · see the release page for files";
+      }
+      if (portable) show($("portable"), portable.browser_download_url);
+      if (deb) show($("deb"), deb.browser_download_url);
+      if (sums) show($("sums"), sums.browser_download_url);
+      show($("notes"), rel.html_url);
+    })
+    .catch(function () {
+      meta.textContent = "No release published yet. Check back soon, or build it from source.";
+    });
+})();
+</script>
+</body>
+</html>
