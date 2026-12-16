@@ -780,8 +780,12 @@
   "dock.startWith.windows": "Inicio de Windows",
   "dock.startWith.windows.desc": "Abre el menú Inicio de Windows",
   "appearance.wallpaper": "Fondo de meruOS",
-  "appearance.wallpaper.desc": "Pone el fondo de meruOS como fondo del escritorio. Una instalación nueva lo hace una vez.",
-  "appearance.wallpaper.apply": "Aplicar",
+  "appearance.wallpaper.desc": "Elige un fondo de meruOS para el escritorio. Una instalación nueva usa Violeta.",
   "appearance.wallpaper.done": "Aplicado",
-  "appearance.wallpaper.error": "No se pudo aplicar"
+  "appearance.wallpaper.error": "No se pudo aplicar",
+  "appearance.wallpaper.1": "Violeta",
+  "appearance.wallpaper.2": "Dorado",
+  "appearance.wallpaper.3": "Claro",
+  "general.startupSound": "Sonido de inicio",
+  "general.startupSound.desc": "Reproduce un breve sonido con la animación de inicio de meruOS."
 }

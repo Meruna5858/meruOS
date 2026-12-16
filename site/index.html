@@ -48,6 +48,8 @@
   }
   .pill a { color: var(--text); text-decoration: none; }
   .pill a:hover { color: var(--accent); }
+  .pill .lang { font: inherit; color: var(--text); background: none; border: 1px solid var(--line, rgba(255,255,255,.18)); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .pill .lang:hover { color: var(--accent); }
   .pill .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .pill img { width: 20px; height: 20px; }
 
@@ -148,69 +150,70 @@
 <div class="topbar">
   <nav class="pill" aria-label="Main">
     <a class="brand" href="#top"><img src="assets/meruos-mark.svg" alt="" width="20" height="20"> meruOS</a>
-    <a href="#features">Features</a>
-    <a href="#install">Install</a>
+    <a href="#features" data-i18n="nav.features">Features</a>
+    <a href="#install" data-i18n="nav.install">Install</a>
     <a id="repo-link" href="#">GitHub</a>
+    <button id="lang" class="lang" type="button" aria-label="Language">TR</button>
   </nav>
 </div>
 
 <main id="top">
   <header class="hero wrap">
-    <div class="eyebrow">For Windows 10 &amp; 11</div>
+    <div class="eyebrow" data-i18n="eyebrow">For Windows 10 &amp; 11</div>
     <h1><span>meruOS</span></h1>
-    <p class="lead">A spring-animated notch and a dock that replace your taskbar. Free and open source.</p>
+    <p class="lead" data-i18n="lead">A spring-animated notch and a dock that replace your taskbar. Free and open source.</p>
 
     <div class="cta">
       <a id="download" class="btn" href="#" aria-disabled="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
-        <span id="download-label">Download for Windows</span>
+        <span id="download-label" data-i18n="download">Download for Windows</span>
       </a>
-      <div id="meta" class="meta" role="status" aria-live="polite">Looking for the latest release…</div>
+      <div id="meta" class="meta" role="status" aria-live="polite"><span data-i18n="meta.looking">Looking for the latest release…</span></div>
       <div class="links">
-        <a id="portable" href="#" hidden>Portable .zip</a>
-        <a id="deb" href="#" hidden>Linux .deb</a>
-        <a id="sums" href="#" hidden>SHA256 checksums</a>
-        <a id="notes" href="#" hidden>Release notes</a>
-        <a id="all" href="#">All releases</a>
+        <a id="portable" href="#" hidden data-i18n="link.portable">Portable .zip</a>
+        <a id="deb" href="#" hidden data-i18n="link.deb">Linux .deb</a>
+        <a id="sums" href="#" hidden data-i18n="link.sums">SHA256 checksums</a>
+        <a id="notes" href="#" hidden data-i18n="link.notes">Release notes</a>
+        <a id="all" href="#" data-i18n="link.all">All releases</a>
       </div>
     </div>
   </header>
 
   <div class="wrap shot">
-    <img src="assets/desktop-150.webp" width="2000" height="1125" alt="The meruOS notch at the top and the dock at the bottom of a Windows desktop">
+    <img src="assets/desktop-150.webp" width="2000" height="1125" alt="The meruOS notch at the top and the dock at the bottom of a Windows desktop" data-i18n-alt="shot.alt">
   </div>
 
   <section id="features" class="wrap">
-    <h2>Your desktop, rearranged</h2>
-    <p class="sub">One notch on top for the things you check, one dock at the bottom for the things you open.</p>
+    <h2 data-i18n="f.title">Your desktop, rearranged</h2>
+    <p class="sub" data-i18n="f.sub">One notch on top for the things you check, one dock at the bottom for the things you open.</p>
     <div class="grid">
-      <article class="card"><h3>A notch that does things</h3><p>Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island.</p></article>
-      <article class="card"><h3>A dock that replaces your taskbar</h3><p>Mirrors your real taskbar: the same pinned apps in the same order, with real icons and a dot on apps that want your attention.</p></article>
-      <article class="card"><h3>Native where it counts</h3><p>The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task.</p></article>
-      <article class="card"><h3>Out of your way</h3><p>Fixed, Smart or Peek modes. Both stay hidden over fullscreen games, with a game mode that also removes the input hooks.</p></article>
-      <article class="card"><h3>Made for your setup</h3><p>Every monitor, one monitor or a specific one. Solid, glass or Material You styles with your own accent color, in eight languages.</p></article>
-      <article class="card"><h3>Light on the system</h3><p>Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them.</p></article>
+      <article class="card"><h3 data-i18n="c1.h">A notch that does things</h3><p data-i18n="c1.p">Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island.</p></article>
+      <article class="card"><h3 data-i18n="c2.h">A dock that replaces your taskbar</h3><p data-i18n="c2.p">Mirrors your real taskbar: the same pinned apps in the same order, with real icons and a dot on apps that want your attention.</p></article>
+      <article class="card"><h3 data-i18n="c3.h">Native where it counts</h3><p data-i18n="c3.p">The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task.</p></article>
+      <article class="card"><h3 data-i18n="c4.h">Out of your way</h3><p data-i18n="c4.p">Fixed, Smart or Peek modes. Both stay hidden over fullscreen games, with a game mode that also removes the input hooks.</p></article>
+      <article class="card"><h3 data-i18n="c5.h">Made for your setup</h3><p data-i18n="c5.p">Every monitor, one monitor or a specific one. Solid, glass or Material You styles with your own accent color, in eight languages.</p></article>
+      <article class="card"><h3 data-i18n="c6.h">Light on the system</h3><p data-i18n="c6.p">Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them.</p></article>
     </div>
     <div class="two">
-      <figure><img src="assets/island.webp" alt="The meruOS notch expanded" loading="lazy"><figcaption>The notch</figcaption></figure>
-      <figure><img src="assets/dock.webp" alt="The meruOS dock" loading="lazy"><figcaption>The dock</figcaption></figure>
+      <figure><img src="assets/island.webp" alt="The meruOS notch expanded" loading="lazy" data-i18n-alt="fig1.alt"><figcaption data-i18n="fig1">The notch</figcaption></figure>
+      <figure><img src="assets/dock.webp" alt="The meruOS dock" loading="lazy" data-i18n-alt="fig2.alt"><figcaption data-i18n="fig2">The dock</figcaption></figure>
     </div>
   </section>
 
   <section id="install" class="wrap">
-    <h2>Install in a minute</h2>
-    <p class="sub">No account, no telemetry.</p>
+    <h2 data-i18n="i.title">Install in a minute</h2>
+    <p class="sub" data-i18n="i.sub">No account, no telemetry.</p>
     <ol class="steps">
-      <li><strong>Download</strong> the installer with the button at the top of this page.</li>
-      <li><strong>Choose</strong> “Just me” or “All users”. An all-users install asks for administrator permission once.</li>
-      <li><strong>Start meruOS.</strong> After a short splash the notch and dock appear together. Uninstalling puts your taskbar back.</li>
+      <li data-i18n-html="i.s1"><strong>Download</strong> the installer with the button at the top of this page.</li>
+      <li data-i18n-html="i.s2"><strong>Choose</strong> “Just me” or “All users”. An all-users install asks for administrator permission once.</li>
+      <li data-i18n-html="i.s3"><strong>Start meruOS.</strong> After a short splash the notch and dock appear together. Uninstalling puts your taskbar back.</li>
     </ol>
 
     <div class="note" style="margin-top:22px">
-      <strong>About Windows warnings.</strong> meruOS is not code-signed, because signing certificates are expensive. Windows SmartScreen or your antivirus may warn about a new build. The source code is open, so you can read it or build it yourself, and every release lists SHA256 checksums.
+      <span data-i18n-html="n.text"><strong>About Windows warnings.</strong> meruOS is not code-signed, because signing certificates are expensive. Windows SmartScreen or your antivirus may warn about a new build. The source code is open, so you can read it or build it yourself, and every release lists SHA256 checksums.</span>
       <details>
-        <summary>Verify your download</summary>
-        <p>Compare the output of this command with the matching line in <code>SHA256SUMS.txt</code>:</p>
+        <summary data-i18n="n.verify">Verify your download</summary>
+        <p data-i18n-html="n.cmp">Compare the output of this command with the matching line in <code>SHA256SUMS.txt</code>:</p>
         <pre><code>Get-FileHash .\meruOS-Setup-&lt;version&gt;.exe -Algorithm SHA256</code></pre>
       </details>
     </div>
@@ -219,14 +222,36 @@
 
 <footer>
   <div class="wrap">
-    <p><strong>meruOS</strong> is free software under the <a id="license-link" href="#">GNU GPL v3</a>.</p>
-    <p>meruOS is a customized fork of <a href="https://github.com/kua8/Nectar">Nectar</a> by kua8, which began as a fork of <a href="https://github.com/SehajveerSingh2005/bloom">Bloom</a> by Sehajveer Singh. Thanks to both projects and their contributors.</p>
-    <p><a id="source-link" href="#">Source code on GitHub</a></p>
+    <p data-i18n-html="ft.license"><strong>meruOS</strong> is free software under the <a id="license-link" href="#">GNU GPL v3</a>.</p>
+    <p data-i18n-html="ft.credit">meruOS is a customized fork of <a href="https://github.com/kua8/Nectar">Nectar</a> by kua8, which began as a fork of <a href="https://github.com/SehajveerSingh2005/bloom">Bloom</a> by Sehajveer Singh. Thanks to both projects and their contributors.</p>
+    <p><a id="source-link" href="#" data-i18n="ft.source">Source code on GitHub</a></p>
   </div>
 </footer>
 
 <script>
 (function () {
+  var T = {"en": {"title": "meruOS — a notch and a dock for Windows", "desc": "meruOS replaces the Windows taskbar with a spring-animated notch and dock. Free and open source.", "nav.features": "Features", "nav.install": "Install", "eyebrow": "For Windows 10 & 11", "lead": "A spring-animated notch and a dock that replace your taskbar. Free and open source.", "download": "Download for Windows", "meta.looking": "Looking for the latest release…", "meta.none": "No release published yet. Check back soon, or build it from source.", "meta.files": "see the release page for files", "meta.latest": "Latest release", "link.portable": "Portable .zip", "link.deb": "Linux .deb", "link.sums": "SHA256 checksums", "link.notes": "Release notes", "link.all": "All releases", "shot.alt": "The meruOS notch at the top and the dock at the bottom of a Windows desktop", "f.title": "Your desktop, rearranged", "f.sub": "One notch on top for the things you check, one dock at the bottom for the things you open.", "fig1": "The notch", "fig1.alt": "The meruOS notch expanded", "fig2": "The dock", "fig2.alt": "The meruOS dock", "i.title": "Install in a minute", "i.sub": "No account, no telemetry.", "ft.source": "Source code on GitHub", "i.s1": "<strong>Download</strong> the installer with the button at the top of this page.", "i.s2": "<strong>Choose</strong> “Just me” or “All users”. An all-users install asks for administrator permission once.", "i.s3": "<strong>Start meruOS.</strong> After a short splash the notch and dock appear together. Uninstalling puts your taskbar back.", "n.text": "<strong>About Windows warnings.</strong> meruOS is not code-signed, because signing certificates are expensive. Windows SmartScreen or your antivirus may warn about a new build. The source code is open, so you can read it or build it yourself, and every release lists SHA256 checksums.", "n.cmp": "Compare the output of this command with the matching line in <code>SHA256SUMS.txt</code>:", "ft.license": "<strong>meruOS</strong> is free software under the <a id=\"license-link\" href=\"#\">GNU GPL v3</a>.", "ft.credit": "meruOS is a customized fork of <a href=\"https://github.com/kua8/Nectar\">Nectar</a> by kua8, which began as a fork of <a href=\"https://github.com/SehajveerSingh2005/bloom\">Bloom</a> by Sehajveer Singh. Thanks to both projects and their contributors.", "c1.h": "A notch that does things", "c1.p": "Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island.", "c2.h": "A dock that replaces your taskbar", "c2.p": "Mirrors your real taskbar: the same pinned apps in the same order, with real icons and a dot on apps that want your attention.", "c3.h": "Native where it counts", "c3.p": "The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task.", "c4.h": "Out of your way", "c4.p": "Fixed, Smart or Peek modes. Both stay hidden over fullscreen games, with a game mode that also removes the input hooks.", "c5.h": "Made for your setup", "c5.p": "Every monitor, one monitor or a specific one. Solid, glass or Material You styles with your own accent color, in eight languages.", "c6.h": "Light on the system", "c6.p": "Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them.", "n.verify": "Verify your download"}, "tr": {"title": "meruOS — Windows için çentik ve dock", "desc": "meruOS, Windows görev çubuğunu yaylı animasyonlu bir çentik ve dock ile değiştirir. Ücretsiz ve açık kaynak.", "nav.features": "Özellikler", "nav.install": "Kurulum", "eyebrow": "Windows 10 ve 11 için", "lead": "Görev çubuğunun yerine geçen, yaylı animasyonlu bir çentik ve bir dock. Ücretsiz ve açık kaynak.", "download": "Windows için indir", "meta.looking": "En son sürüm aranıyor…", "meta.none": "Henüz yayınlanmış bir sürüm yok. Yakında tekrar bak ya da kaynaktan derle.", "meta.files": "dosyalar için sürüm sayfasına bak", "meta.latest": "Son sürüm", "link.portable": "Taşınabilir .zip", "link.deb": "Linux .deb", "link.sums": "SHA256 sağlama toplamları", "link.notes": "Sürüm notları", "link.all": "Tüm sürümler", "shot.alt": "Windows masaüstünde üstte meruOS çentiği, altta dock", "f.title": "Masaüstün, yeniden düzenlendi", "f.sub": "Baktığın şeyler için üstte bir çentik, açtığın şeyler için altta bir dock.", "c1.h": "İş gören bir çentik", "c1.p": "Müzik, kendin düzenlediğin Denetim Merkezi, durum, takvim ve dosya rafı, hepsi yaylı animasyonlu tek bir adada.", "c2.h": "Görev çubuğunun yerini alan dock", "c2.p": "Gerçek görev çubuğunu yansıtır: aynı sabitlenmiş uygulamalar aynı sırada, gerçek simgelerle ve dikkatini isteyen uygulamalarda bir noktayla.", "c3.h": "Önemli yerde yerel", "c3.p": "Sistem tepsisi gerçek Windows açılır penceresini gösterir, Çık da Görev Yöneticisi'nin Görevi sonlandır düğmesi gibi uygulamayı kapatır.", "c4.h": "Yolundan çekilir", "c4.p": "Sabit, Akıllı ya da Göz atma modları. İkisi de tam ekran oyunlarda gizli kalır; oyun modu giriş kancalarını da kaldırır.", "c5.h": "Düzenine göre", "c5.p": "Her monitör, tek monitör ya da belirli biri. Düz, cam ya da Material You stilleri, kendi vurgu rengin ve sekiz dil.", "c6.h": "Sistemi yormaz", "c6.p": "Ses yakalama, imleç takibi ve küçük resim işleri, kimsenin ihtiyacı olmadığında kendiliğinden durur.", "fig1": "Çentik", "fig1.alt": "Açılmış meruOS çentiği", "fig2": "Dock", "fig2.alt": "meruOS dock", "i.title": "Bir dakikada kur", "i.sub": "Hesap yok, telemetri yok.", "i.s1": "Sayfanın üstündeki düğmeyle kurulum dosyasını <strong>indir</strong>.", "i.s2": "“Sadece ben” ya da “Tüm kullanıcılar” seçeneğini <strong>seç</strong>. Tüm kullanıcılar kurulumu bir kez yönetici izni ister.", "i.s3": "<strong>meruOS'u başlat.</strong> Kısa bir açılıştan sonra çentik ve dock birlikte görünür. Kaldırınca görev çubuğun geri gelir.", "n.text": "<strong>Windows uyarıları hakkında.</strong> meruOS kod imzalı değil, çünkü imza sertifikaları pahalı. Windows SmartScreen ya da antivirüsün yeni bir sürüm için uyarı verebilir. Kaynak kodu açık, istersen okuyabilir ya da kendin derleyebilirsin; her sürümde SHA256 sağlama toplamları listelenir.", "n.verify": "İndirdiğini doğrula", "n.cmp": "Bu komutun çıktısını <code>SHA256SUMS.txt</code> içindeki ilgili satırla karşılaştır:", "ft.license": "<strong>meruOS</strong>, <a id=\"license-link\" href=\"#\">GNU GPL v3</a> altında özgür yazılımdır.", "ft.credit": "meruOS, kua8'in <a href=\"https://github.com/kua8/Nectar\">Nectar</a> projesinin özelleştirilmiş bir çatalıdır; Nectar da Sehajveer Singh'in <a href=\"https://github.com/SehajveerSingh2005/bloom\">Bloom</a> projesinin çatalı olarak başlamıştı. İki projeye ve katkıda bulunanlara teşekkürler.", "ft.source": "GitHub'da kaynak kod"}};
+  var lang = "en";
+  try { lang = localStorage.getItem("meruos-site-lang") || ((navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "en"); } catch (e) {}
+  if (!T[lang]) lang = "en";
+  function tt(k) { return (T[lang] && T[lang][k]) || T.en[k] || k; }
+  var dyn = {};
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = tt("title");
+    var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute("content", tt("desc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = tt(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = tt(el.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { el.setAttribute("alt", tt(el.getAttribute("data-i18n-alt"))); });
+    var b = document.getElementById("lang"); if (b) b.textContent = lang === "tr" ? "EN" : "TR";
+    if (dyn.base) { var l = document.getElementById("license-link"); if (l) l.href = dyn.base + "/blob/HEAD/LICENSE"; }
+    if (dyn.render) dyn.render();
+  }
+  document.getElementById("lang").addEventListener("click", function () {
+    lang = lang === "tr" ? "en" : "tr";
+    try { localStorage.setItem("meruos-site-lang", lang); } catch (e) {}
+    applyLang();
+  });
   // Only needed when the site is NOT served from <user>.github.io/<repo>
   // (for example on a custom domain). Format: "your-username/your-repo".
   var REPO_OVERRIDE = "Meruna5858/meruOS";
@@ -244,11 +269,12 @@
   function show(el, href) { el.href = href; el.hidden = false; }
   function mb(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
   function when(iso) {
-    try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+    try { return new Date(iso).toLocaleDateString(lang === "tr" ? "tr-TR" : undefined, { year: "numeric", month: "short", day: "numeric" }); }
     catch (e) { return ""; }
   }
 
   var repo = detectRepo();
+  applyLang();
   var btn = $("download"), label = $("download-label"), meta = $("meta");
 
   if (!repo) {
@@ -260,6 +286,7 @@
   $("repo-link").href = base;
   $("source-link").href = base;
   $("license-link").href = base + "/blob/HEAD/LICENSE";
+  dyn.base = base;
   $("all").href = base + "/releases";
   btn.href = base + "/releases/latest";
   btn.removeAttribute("aria-disabled");
@@ -274,20 +301,24 @@
       var deb = pick(/\.deb$/i);
       var sums = pick(/^SHA256SUMS\.txt$/i);
 
-      if (setup) {
-        btn.href = setup.browser_download_url;
-        label.textContent = "Download for Windows";
-        meta.textContent = (rel.tag_name || "") + " · " + mb(setup.size) + " · " + when(rel.published_at);
-      } else {
-        meta.textContent = (rel.tag_name || "Latest release") + " · see the release page for files";
-      }
+      dyn.render = function () {
+        if (setup) {
+          label.textContent = tt("download");
+          meta.textContent = (rel.tag_name || "") + " · " + mb(setup.size) + " · " + when(rel.published_at);
+        } else {
+          meta.textContent = (rel.tag_name || tt("meta.latest")) + " · " + tt("meta.files");
+        }
+      };
+      if (setup) btn.href = setup.browser_download_url;
+      dyn.render();
       if (portable) show($("portable"), portable.browser_download_url);
       if (deb) show($("deb"), deb.browser_download_url);
       if (sums) show($("sums"), sums.browser_download_url);
       show($("notes"), rel.html_url);
     })
     .catch(function () {
-      meta.textContent = "No release published yet. Check back soon, or build it from source.";
+      dyn.render = function () { meta.textContent = tt("meta.none"); };
+      dyn.render();
     });
 })();
 </script>

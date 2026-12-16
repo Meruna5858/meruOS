@@ -789,6 +789,13 @@ function OverlayApp() {
       }
       await new Promise((r) => setTimeout(r, 200));
       setMode('splash');
+      try {
+        if (localStorage.getItem('meruos-startup-sound') !== 'false') {
+          const chime = new Audio('/sounds/startup.wav');
+          chime.volume = 0.5;
+          chime.play().catch(() => { /* blocked or no audio device: the animation still plays */ });
+        }
+      } catch { /* storage unavailable */ }
     };
     setTimeout(() => onSplashCompleteRef.current(), 5500);
 
@@ -1032,6 +1039,34 @@ function OverlayApp() {
               animate={{ scale: [0.6, 1, 1.15, 1.5], opacity: [0, 0.6, 0.4, 0] }}
               transition={{ duration: 2.6, times: [0, 0.3, 0.7, 1], ease: "easeInOut" }}
             />
+            <motion.svg
+              className="splash-ring"
+              viewBox="-200 -90 400 180"
+              aria-hidden
+              initial={{ opacity: 0, rotate: -40 }}
+              animate={{ opacity: [0, 1, 1, 0], rotate: [-40, -18, -18, -10] }}
+              transition={{ duration: 2.6, times: [0, 0.35, 0.75, 1], ease: "easeInOut" }}
+            >
+              <defs>
+                <linearGradient id="splash-ring-gold" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#ffcf4a" />
+                  <stop offset="1" stopColor="#f59e0b" />
+                </linearGradient>
+              </defs>
+              <motion.ellipse
+                cx="0"
+                cy="0"
+                rx="170"
+                ry="48"
+                fill="none"
+                stroke="url(#splash-ring-gold)"
+                strokeWidth="5"
+                strokeLinecap="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: [0, 1, 1] }}
+                transition={{ duration: 2.6, times: [0, 0.45, 1], ease: "easeInOut" }}
+              />
+            </motion.svg>
             <motion.img
               src="/meruos.png"
               className="splash-logo"

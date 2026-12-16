@@ -780,8 +780,12 @@
   "dock.startWith.windows": "Windows 开始",
   "dock.startWith.windows.desc": "打开 Windows 开始菜单",
   "appearance.wallpaper": "meruOS 壁纸",
-  "appearance.wallpaper.desc": "将 meruOS 壁纸设为桌面背景。全新安装时会自动设置一次。",
-  "appearance.wallpaper.apply": "应用",
+  "appearance.wallpaper.desc": "为桌面选择一张 meruOS 壁纸。全新安装使用紫色。",
   "appearance.wallpaper.done": "已应用",
-  "appearance.wallpaper.error": "应用失败"
+  "appearance.wallpaper.error": "应用失败",
+  "appearance.wallpaper.1": "紫色",
+  "appearance.wallpaper.2": "金色",
+  "appearance.wallpaper.3": "浅色",
+  "general.startupSound": "启动音效",
+  "general.startupSound.desc": "在 meruOS 开场动画时播放一段短音效。"
 }

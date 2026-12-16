@@ -780,8 +780,12 @@
   "dock.startWith.windows": "Windows Başlat",
   "dock.startWith.windows.desc": "Windows Başlat menüsünü açar",
   "appearance.wallpaper": "meruOS duvar kağıdı",
-  "appearance.wallpaper.desc": "meruOS duvar kağıdını masaüstü arka planı yapar. Yeni kurulumda bu bir kez kendiliğinden olur.",
-  "appearance.wallpaper.apply": "Uygula",
+  "appearance.wallpaper.desc": "Masaüstün için bir meruOS duvar kağıdı seç. Yeni kurulumda Mor kullanılır.",
   "appearance.wallpaper.done": "Uygulandı",
-  "appearance.wallpaper.error": "Uygulanamadı"
+  "appearance.wallpaper.error": "Uygulanamadı",
+  "appearance.wallpaper.1": "Mor",
+  "appearance.wallpaper.2": "Altın",
+  "appearance.wallpaper.3": "Aydınlık",
+  "general.startupSound": "Açılış sesi",
+  "general.startupSound.desc": "meruOS açılış animasyonuyla birlikte kısa bir ses çalar."
 }

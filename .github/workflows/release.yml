@@ -94,6 +94,19 @@ jobs:
             COMPARE=$(printf "\n\n**Full Changelog**: https://github.com/%s/compare/%s...%s" "$GITHUB_REPOSITORY" "$PREV_TAG" "$TAG")
           fi
 
+          # A matching section in CHANGELOG.md is the release notes.
+          if [ -f CHANGELOG.md ]; then
+            SECTION=$(awk -v v="$VERSION" '/^## /{ t=$2; gsub(/[][]/,"",t); f=(t==v); next } f' CHANGELOG.md)
+            if [ -n "$(printf "%s" "$SECTION" | tr -d "[:space:]")" ]; then
+              FOOTER=$(printf "\n\n---\n**Install:** download \`meruOS-Setup-%s.exe\` below and run it. Windows SmartScreen may warn because the build is not code-signed; the checksums are in \`SHA256SUMS.txt\`." "$VERSION")
+              NOTES=$(printf "%s%s%s\n" "$SECTION" "$FOOTER" "$COMPARE")
+              echo "body<<EOF" >> "$GITHUB_OUTPUT"
+              echo "$NOTES" >> "$GITHUB_OUTPUT"
+              echo "EOF" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
           HEAD_BODY=$(git log -1 --pretty=format:"%b" --no-merges)
           if [ "$COMMIT_COUNT" -eq 1 ] || printf "%s" "$HEAD_BODY" | grep -qE "^(### |What's New:?$|Improvements:?$|Changed:?$|Bug Fixes:?$)"; then
             BODY=$(git log "$RANGE" -1 --pretty=format:"%b" --no-merges)

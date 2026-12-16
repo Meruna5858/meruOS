@@ -2903,7 +2903,7 @@ dependencies = [
 
 [[package]]
 name = "meruos"
-version = "1.12.2"
+version = "1.12.4"
 dependencies = [
  "base64 0.22.1",
  "chrono",

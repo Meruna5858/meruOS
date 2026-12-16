@@ -1,6 +1,6 @@
 [package]
 name = "meruos-installer"
-version = "1.12.2"
+version = "1.12.4"
 description = "meruOS installer"
 authors = ["kua8"]
 edition = "2021"

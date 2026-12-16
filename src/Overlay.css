@@ -53,6 +53,15 @@ body,
     object-fit: contain;
 }
 
+.splash-ring {
+    position: absolute;
+    width: 420px;
+    height: 190px;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(255, 190, 60, 0.55));
+}
+
 .splash-glow {
     position: absolute;
     width: 300px;

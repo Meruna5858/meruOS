@@ -780,8 +780,12 @@
   "dock.startWith.windows": "Start Windows",
   "dock.startWith.windows.desc": "Otwiera menu Start systemu Windows",
   "appearance.wallpaper": "Tapeta meruOS",
-  "appearance.wallpaper.desc": "Ustawia tapetę meruOS jako tło pulpitu. Świeża instalacja robi to jednorazowo.",
-  "appearance.wallpaper.apply": "Zastosuj",
+  "appearance.wallpaper.desc": "Wybierz tapetę meruOS na pulpit. Świeża instalacja używa Fioletu.",
   "appearance.wallpaper.done": "Zastosowano",
-  "appearance.wallpaper.error": "Nie udało się"
+  "appearance.wallpaper.error": "Nie udało się",
+  "appearance.wallpaper.1": "Fiolet",
+  "appearance.wallpaper.2": "Złoto",
+  "appearance.wallpaper.3": "Jasna",
+  "general.startupSound": "Dźwięk startowy",
+  "general.startupSound.desc": "Odtwarza krótki dźwięk z animacją startową meruOS."
 }

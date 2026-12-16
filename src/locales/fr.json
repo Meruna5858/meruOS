@@ -780,8 +780,12 @@
   "dock.startWith.windows": "Démarrer Windows",
   "dock.startWith.windows.desc": "Ouvre le menu Démarrer de Windows",
   "appearance.wallpaper": "Fond d'écran meruOS",
-  "appearance.wallpaper.desc": "Définit le fond d'écran meruOS comme arrière-plan du bureau. Une nouvelle installation le fait une fois.",
-  "appearance.wallpaper.apply": "Appliquer",
+  "appearance.wallpaper.desc": "Choisissez un fond d'écran meruOS. Une nouvelle installation utilise Violet.",
   "appearance.wallpaper.done": "Appliqué",
-  "appearance.wallpaper.error": "Échec"
+  "appearance.wallpaper.error": "Échec",
+  "appearance.wallpaper.1": "Violet",
+  "appearance.wallpaper.2": "Or",
+  "appearance.wallpaper.3": "Clair",
+  "general.startupSound": "Son de démarrage",
+  "general.startupSound.desc": "Joue un court carillon avec l'animation d'ouverture de meruOS."
 }

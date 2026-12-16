@@ -113,5 +113,5 @@ To ask a multiple choice question instead, add `"questions": [{ "question": "Whi
 - Only programs on the same computer can connect, and only with the token. Treat `agent.json` like a password.
 - The state is per computer, not per agent: the newest update wins. Send `clear` when your agent exits so the notch goes back to normal.
 - `done` clears itself after 8 seconds.
-- The mascot and the sounds follow the same states, so an agent you connect gets them for free: `working` and `tool` show the working cat, `needs_input` the question cat, `done` the happy cat, `error` the worried cat.
+- The mascot and the sounds follow the same states, so an agent you connect gets them for free: `working` and `tool` show the working planet, `needs_input` the question-mark planet, `done` the happy planet, `error` the worried planet.
 - Settings that control all of this are listed in [SETTINGS.md](../SETTINGS.md) (`meruos-agent-api`, `meruos-agent-sounds`).

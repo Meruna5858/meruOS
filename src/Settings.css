@@ -1976,24 +1976,42 @@ input:checked + .slider:before {
   --window-bg: rgb(240, 240, 244);
 }
 
-.wallpaper-apply-btn {
-  height: 32px;
-  padding: 0 14px;
+.wallpaper-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 2px 16px 14px;
+}
+
+.wallpaper-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
   border: 1px solid var(--meruos-border, rgba(255, 255, 255, 0.12));
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--meruos-group-bg, rgba(255, 255, 255, 0.07));
   color: var(--meruos-text, #fff);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
-.wallpaper-apply-btn:hover:not(:disabled) {
+.wallpaper-tile img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.wallpaper-tile:hover:not(:disabled),
+.wallpaper-tile.active {
   border-color: var(--meruos-accent, #007aff);
 }
 
-.wallpaper-apply-btn:disabled {
+.wallpaper-tile:disabled {
   opacity: 0.6;
   cursor: default;
 }

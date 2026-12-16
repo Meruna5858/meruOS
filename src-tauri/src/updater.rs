@@ -1,11 +1,10 @@
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_updater::{UpdaterBuilder, UpdaterExt};
 
 /// Minimum time between background update checks. Manual checks bypass this.
 const CHECK_INTERVAL_SECS: i64 = 24 * 60 * 60;
@@ -15,12 +14,11 @@ const CHECK_TIMEOUT_SECS: u64 = 10;
 /// broken release cannot reach everyone within minutes of being published.
 const MIN_AUTO_INSTALL_AGE_SECS: i64 = 24 * 60 * 60;
 const STATE_FILE: &str = "update-state.json";
-/// meruOS is a fork. The update feeds below still point at the upstream
-/// project, whose releases are signed with the upstream key and would replace
-/// this build with stock Nectar. Keep this `false` until you publish your own
-/// signed releases and point `tauri.conf.json` and the constants below at them.
-const UPDATES_ENABLED: bool = false;
-const RELEASES_API: &str = "https://api.github.com/repos/kua8/Nectar/releases?per_page=10";
+/// meruOS looks for new versions in its own GitHub releases. The installer it downloads is
+/// checked against the SHA256SUMS.txt published with the same release.
+const UPDATES_ENABLED: bool = true;
+const RELEASES_REPO: &str = "Meruna5858/meruOS";
+const RELEASES_PAGE: &str = "https://github.com/Meruna5858/meruOS/releases/latest";
 
 /// Serializes manifest requests so concurrent callers share a single network hit.
 static CHECK_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -56,38 +54,110 @@ fn channel_name(app: &AppHandle) -> &'static str {
     if prerelease_channel(app) { "prerelease" } else { "stable" }
 }
 
-/// Manifest of the newest release, pre-releases included (GitHub's `latest` skips them).
-async fn newest_release_manifest() -> Option<tauri::Url> {
-    let client = reqwest::Client::builder()
-        .user_agent("meruOS")
-        .timeout(Duration::from_secs(CHECK_TIMEOUT_SECS))
-        .build()
-        .ok()?;
-    let body = client.get(RELEASES_API).send().await.ok()?.text().await.ok()?;
-    let releases: Vec<serde_json::Value> = serde_json::from_str(&body).ok()?;
-    releases
-        .iter()
-        .filter(|release| release["draft"] != true)
-        .find_map(|release| {
-            release["assets"].as_array()?.iter().find_map(|asset| {
-                (asset["name"] == "latest.json")
-                    .then(|| asset["browser_download_url"].as_str())
-                    .flatten()
-                    .and_then(|url| url.parse().ok())
-            })
-        })
+struct ReleaseInfo {
+    version: String,
+    date: Option<String>,
+    body: Option<String>,
+    /// File name and download link of the installer (meruOS-Setup-x.y.z.exe).
+    installer: Option<(String, String)>,
+    sums_url: Option<String>,
 }
 
-/// Updater for the chosen channel, falling back to stable if the release list cannot be read.
-async fn channel_updater(app: &AppHandle) -> UpdaterBuilder {
-    let builder = app.updater_builder();
-    if !prerelease_channel(app) {
-        return builder;
+fn http_client(timeout_secs: u64) -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
+        .user_agent("meruOS")
+        .timeout(Duration::from_secs(timeout_secs))
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+/// The newest release of the chosen channel, or `None` when the repository has none yet.
+async fn latest_release(app: &AppHandle) -> Result<Option<ReleaseInfo>, String> {
+    let client = http_client(CHECK_TIMEOUT_SECS)?;
+    // GitHub's "latest" skips pre-releases, so that channel reads the whole list.
+    let url = if prerelease_channel(app) {
+        format!("https://api.github.com/repos/{RELEASES_REPO}/releases?per_page=10")
+    } else {
+        format!("https://api.github.com/repos/{RELEASES_REPO}/releases/latest")
+    };
+    let response = client
+        .get(&url)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(None);
     }
-    match newest_release_manifest().await {
-        Some(url) => builder.endpoints(vec![url]).unwrap_or_else(|_| app.updater_builder()),
-        None => builder,
+    if !response.status().is_success() {
+        return Err(format!("GitHub answered {}", response.status()));
     }
+    let text = response.text().await.map_err(|e| e.to_string())?;
+    let value: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    let release = match &value {
+        serde_json::Value::Array(list) => list.iter().find(|r| r["draft"] != true).cloned(),
+        other => Some(other.clone()),
+    };
+    let Some(release) = release else { return Ok(None) };
+
+    let version = release["tag_name"].as_str().unwrap_or("").trim_start_matches('v').to_string();
+    if version.is_empty() {
+        return Ok(None);
+    }
+    let mut installer = None;
+    let mut sums_url = None;
+    if let Some(assets) = release["assets"].as_array() {
+        for asset in assets {
+            let (Some(name), Some(link)) = (asset["name"].as_str(), asset["browser_download_url"].as_str()) else { continue };
+            if name.starts_with("meruOS-Setup") && name.ends_with(".exe") {
+                installer = Some((name.to_string(), link.to_string()));
+            } else if name == "SHA256SUMS.txt" {
+                sums_url = Some(link.to_string());
+            }
+        }
+    }
+    Ok(Some(ReleaseInfo {
+        version,
+        date: release["published_at"].as_str().map(str::to_string),
+        body: release["body"].as_str().map(str::to_string),
+        installer,
+        sums_url,
+    }))
+}
+
+fn version_parts(version: &str) -> Vec<u64> {
+    version
+        .split(|c| c == '-' || c == '+')
+        .next()
+        .unwrap_or("")
+        .split('.')
+        .map(|part| part.parse().unwrap_or(0))
+        .collect()
+}
+
+fn is_newer(candidate: &str, current: &str) -> bool {
+    let (a, b) = (version_parts(candidate), version_parts(current));
+    for i in 0..a.len().max(b.len()) {
+        let (x, y) = (a.get(i).copied().unwrap_or(0), b.get(i).copied().unwrap_or(0));
+        if x != y {
+            return x > y;
+        }
+    }
+    false
+}
+
+fn sha256_of(path: &std::path::Path) -> Option<String> {
+    use std::os::windows::process::CommandExt;
+    let out = std::process::Command::new("certutil")
+        .arg("-hashfile")
+        .arg(path)
+        .arg("SHA256")
+        .creation_flags(0x0800_0000)
+        .output()
+        .ok()?;
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    let hash: String = text.lines().nth(1)?.chars().filter(|c| !c.is_whitespace()).collect();
+    (hash.len() == 64).then(|| hash.to_lowercase())
 }
 
 fn now_secs() -> i64 {
@@ -180,24 +250,15 @@ pub async fn check(app: &AppHandle, force: bool) -> Result<UpdateCheckResult, St
         }
     }
 
-    let updater = channel_updater(app).await.build().map_err(|e| e.to_string())?;
-    let update = tokio::time::timeout(Duration::from_secs(CHECK_TIMEOUT_SECS), updater.check())
-        .await
-        .map_err(|_| "update check timed out".to_string())?
-        .map_err(|e| e.to_string())?;
-
-    let result = match &update {
-        Some(update) => UpdateCheckResult {
+    let current = app.package_info().version.to_string();
+    let result = match latest_release(app).await? {
+        Some(release) if is_newer(&release.version, &current) => UpdateCheckResult {
             available: true,
-            version: Some(update.version.clone()),
-            date: update
-                .raw_json
-                .get("pub_date")
-                .and_then(|value| value.as_str())
-                .map(str::to_string),
-            body: update.body.clone(),
+            version: Some(release.version),
+            date: release.date,
+            body: release.body,
         },
-        None => UpdateCheckResult::default(),
+        _ => UpdateCheckResult::default(),
     };
 
     write_state(
@@ -240,22 +301,11 @@ pub async fn install(app: &AppHandle) -> Result<(), String> {
     result
 }
 
-const RELEASES_PAGE: &str = "https://github.com/kua8/Nectar/releases/latest";
-
 fn is_installed_copy() -> bool {
     std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(PathBuf::from))
         .is_some_and(|dir| crate::uninstall_registry::install_scope(&dir).is_some())
-}
-
-fn installer_scope_args() -> Vec<String> {
-    let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from)) else { return Vec::new() };
-    let Some(all_users) = crate::uninstall_registry::install_scope(&dir) else { return Vec::new() };
-    vec![
-        if all_users { "/ALLUSERS" } else { "/CURRENTUSER" }.to_string(),
-        format!("/D={}", dir.display()),
-    ]
 }
 
 fn install_needs_unavailable_elevation() -> bool {
@@ -264,61 +314,84 @@ fn install_needs_unavailable_elevation() -> bool {
 }
 
 async fn install_inner(app: &AppHandle) -> Result<(), String> {
+    use std::io::Write;
     // Hold the check lock so a concurrent check cannot mutate state mid-install.
     let _guard = CHECK_LOCK.lock().await;
 
-    let hook_handle = app.clone();
-    let updater = channel_updater(app)
-        .await
-        .installer_args(installer_scope_args())
-        .on_before_exit(move || {
-            crate::state::SHUTTING_DOWN.store(true, Ordering::Relaxed);
-            let _ = hook_handle.emit("auto-update-status", serde_json::json!({ "status": "installing" }));
-            hook_handle.cleanup_before_exit();
-        })
-        .build()
-        .map_err(|e| e.to_string())?;
-
-    let update = updater
-        .check()
-        .await
-        .map_err(|e| e.to_string())?
+    let current = app.package_info().version.to_string();
+    let release = latest_release(app)
+        .await?
+        .filter(|release| is_newer(&release.version, &current))
         .ok_or_else(|| "no update available".to_string())?;
+    let (name, url) = release.installer.clone().ok_or_else(|| "this release has no installer attached".to_string())?;
 
     let _ = app.emit("auto-update-status", serde_json::json!({ "status": "downloading", "progress": 0 }));
 
-    let progress_handle = app.clone();
-    let downloaded = Arc::new(AtomicU64::new(0));
-    let downloaded_cb = downloaded.clone();
-    update
-        .download_and_install(
-            move |chunk_len, total| {
-                let current = downloaded_cb.fetch_add(chunk_len as u64, Ordering::Relaxed) + chunk_len as u64;
-                if let Some(total) = total {
-                    if total > 0 {
-                        let progress = (current.saturating_mul(100) / total) as u32;
-                        let _ = progress_handle.emit(
-                            "auto-update-status",
-                            serde_json::json!({ "status": "downloading", "progress": progress }),
-                        );
-                    }
-                }
-            },
-            || {},
-        )
+    let client = http_client(900)?;
+    let mut response = client
+        .get(&url)
+        .send()
         .await
+        .map_err(|e| e.to_string())?
+        .error_for_status()
         .map_err(|e| e.to_string())?;
+    let total = response.content_length().unwrap_or(0);
+    let path = std::env::temp_dir().join(&name);
+    let mut file = std::fs::File::create(&path).map_err(|e| e.to_string())?;
+    let mut done = 0u64;
+    let mut last_progress = 0u32;
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        file.write_all(&chunk).map_err(|e| e.to_string())?;
+        done += chunk.len() as u64;
+        if total > 0 {
+            let progress = (done.saturating_mul(100) / total) as u32;
+            if progress != last_progress {
+                last_progress = progress;
+                let _ = app.emit("auto-update-status", serde_json::json!({ "status": "downloading", "progress": progress }));
+            }
+        }
+    }
+    drop(file);
 
-    // Windows: `download_and_install` launches the installer and exits inside
-    // the plugin, so this is only reached on other platforms.
-    #[cfg(not(windows))]
-    {
-        let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
-        app.restart()
+    // The installer must match the checksum published with the release.
+    if let Some(sums_url) = &release.sums_url {
+        let sums = client
+            .get(sums_url)
+            .send()
+            .await
+            .map_err(|e| e.to_string())?
+            .text()
+            .await
+            .map_err(|e| e.to_string())?;
+        let expected = sums
+            .lines()
+            .find(|line| line.trim_end().ends_with(name.as_str()))
+            .and_then(|line| line.split_whitespace().next())
+            .map(str::to_lowercase);
+        if let Some(expected) = expected {
+            if sha256_of(&path).as_deref() != Some(expected.as_str()) {
+                let _ = std::fs::remove_file(&path);
+                return Err("the downloaded installer does not match its checksum".to_string());
+            }
+        }
     }
 
-    #[cfg(windows)]
-    Ok(())
+    // The installer reinstalls into the folder this copy runs from.
+    let mut args: Vec<String> = vec!["--auto-install".to_string()];
+    if let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from)) {
+        args.push(format!("--install-dir={}", dir.display()));
+        if crate::uninstall_registry::install_scope(&dir) == Some(true) {
+            args.push("--all-users".to_string());
+        }
+    }
+
+    let _ = app.emit("auto-update-status", serde_json::json!({ "status": "installing" }));
+    std::process::Command::new(&path).args(&args).spawn().map_err(|e| e.to_string())?;
+
+    // The installer replaces this exe, so meruOS has to be gone before it extracts.
+    crate::state::SHUTTING_DOWN.store(true, Ordering::Relaxed);
+    app.cleanup_before_exit();
+    std::process::exit(0)
 }
 
 /// Startup entry point: always checks so the UI can show an update badge, and

@@ -77,9 +77,11 @@ export function AppearanceTab({
     Math.abs(themeBrightness - preset.brightness) < 0.01;
 
   const [wallpaperState, setWallpaperState] = useState<"idle" | "busy" | "done" | "error">("idle");
-  const applyWallpaper = () => {
+  const [wallpaperPicked, setWallpaperPicked] = useState<number | null>(null);
+  const applyWallpaper = (variant: number) => {
+    setWallpaperPicked(variant);
     setWallpaperState("busy");
-    invoke("apply_meruos_wallpaper")
+    invoke("apply_meruos_wallpaper", { variant })
       .then(() => setWallpaperState("done"))
       .catch(() => setWallpaperState("error"));
   };
@@ -263,15 +265,35 @@ export function AppearanceTab({
 
       <SettingSection id="appearance-display" title={t("appearance.display.group")}>
         {!isLinux && (
-          <SettingRow icon={ImageIcon} label={t("appearance.wallpaper")} desc={t("appearance.wallpaper.desc")}>
-            <button type="button" className="wallpaper-apply-btn" onClick={applyWallpaper} disabled={wallpaperState === "busy"}>
-              {wallpaperState === "done"
-                ? t("appearance.wallpaper.done")
-                : wallpaperState === "error"
-                  ? t("appearance.wallpaper.error")
-                  : t("appearance.wallpaper.apply")}
-            </button>
-          </SettingRow>
+          <>
+            <SettingRow
+              icon={ImageIcon}
+              label={t("appearance.wallpaper")}
+              desc={
+                wallpaperState === "done"
+                  ? t("appearance.wallpaper.done")
+                  : wallpaperState === "error"
+                    ? t("appearance.wallpaper.error")
+                    : t("appearance.wallpaper.desc")
+              }
+              divider={false}
+            />
+            <div className="wallpaper-tiles" role="group" aria-label={t("appearance.wallpaper")}>
+              {[1, 2, 3].map((variant) => (
+                <button
+                  key={variant}
+                  type="button"
+                  className={`wallpaper-tile${wallpaperPicked === variant && wallpaperState === "done" ? " active" : ""}`}
+                  onClick={() => applyWallpaper(variant)}
+                  disabled={wallpaperState === "busy"}
+                  title={t(`appearance.wallpaper.${variant}`)}
+                >
+                  <img src={`/wallpaper/thumb-${variant}.jpg`} alt="" draggable={false} />
+                  <span>{t(`appearance.wallpaper.${variant}`)}</span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
 
         <SettingRow icon={Square} label={t("appearance.corners")} desc={t("appearance.corners.desc")}>

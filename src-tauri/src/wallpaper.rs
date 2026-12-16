@@ -397,14 +397,19 @@ fn window_behind(hwnd: isize, area: windows::Win32::Foundation::RECT) -> bool {
 // ---------------------------------------------------------------- meruOS wallpaper
 
 /// The meruOS wallpaper lives inside the exe, so the installer does not need to carry a second file.
-const MERUOS_WALLPAPER: &[u8] = include_bytes!("../../public/wallpaper/meruos-wallpaper.jpg");
+const MERUOS_WALLPAPERS: [&[u8]; 3] = [
+    include_bytes!("../../public/wallpaper/meruos-wallpaper.jpg"),
+    include_bytes!("../../public/wallpaper/meruos-wallpaper-2.jpg"),
+    include_bytes!("../../public/wallpaper/meruos-wallpaper-3.jpg"),
+];
 
 fn meruos_data_dir() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("meruOS"))
 }
 
 /// Writes the wallpaper next to the app's other data and makes it the desktop background.
-pub fn set_meruos_wallpaper() -> Result<(), String> {
+/// `variant` is 1, 2 or 3.
+pub fn set_meruos_wallpaper(variant: usize) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
     use std::os::windows::process::CommandExt;
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -413,8 +418,10 @@ pub fn set_meruos_wallpaper() -> Result<(), String> {
 
     let dir = meruos_data_dir().ok_or("APPDATA is not set")?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let file = dir.join("meruos-wallpaper.jpg");
-    std::fs::write(&file, MERUOS_WALLPAPER).map_err(|e| e.to_string())?;
+    let bytes = MERUOS_WALLPAPERS.get(variant.wrapping_sub(1)).ok_or("unknown wallpaper")?;
+    // A new file name each time, because Windows keeps showing the old picture when the path is the same.
+    let file = dir.join(format!("meruos-wallpaper-{variant}.jpg"));
+    std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
 
     // Fill the screen (style 10, no tiling) whatever the monitor's shape.
     for (name, value) in [("WallpaperStyle", "10"), ("TileWallpaper", "0")] {
@@ -444,14 +451,15 @@ pub fn apply_on_first_run() {
     if marker.exists() {
         return;
     }
-    if set_meruos_wallpaper().is_ok() {
+    if set_meruos_wallpaper(1).is_ok() {
         let _ = std::fs::write(marker, b"1");
     }
 }
 
 #[tauri::command]
-pub async fn apply_meruos_wallpaper() -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(set_meruos_wallpaper)
+pub async fn apply_meruos_wallpaper(variant: Option<u32>) -> Result<(), String> {
+    let variant = variant.unwrap_or(1) as usize;
+    tauri::async_runtime::spawn_blocking(move || set_meruos_wallpaper(variant))
         .await
         .map_err(|e| e.to_string())?
 }

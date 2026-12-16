@@ -2681,7 +2681,6 @@ img {
     height: 30px;
     width: auto;
     flex: none;
-    image-rendering: pixelated;
 }
 
 .agent-dot {
@@ -2728,7 +2727,6 @@ img {
     height: 40px;
     width: auto;
     flex: none;
-    image-rendering: pixelated;
 }
 
 .agent-panel-text {

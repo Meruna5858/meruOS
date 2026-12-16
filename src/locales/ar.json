@@ -780,8 +780,12 @@
   "dock.startWith.windows": "ابدأ من Windows",
   "dock.startWith.windows.desc": "يفتح قائمة ابدأ في Windows",
   "appearance.wallpaper": "خلفية meruOS",
-  "appearance.wallpaper.desc": "تعيّن خلفية meruOS كخلفية لسطح المكتب. يتم ذلك مرة واحدة عند التثبيت الجديد.",
-  "appearance.wallpaper.apply": "تطبيق",
+  "appearance.wallpaper.desc": "اختر خلفية meruOS لسطح المكتب. التثبيت الجديد يستخدم البنفسجي.",
   "appearance.wallpaper.done": "تم التطبيق",
-  "appearance.wallpaper.error": "تعذّر التطبيق"
+  "appearance.wallpaper.error": "تعذّر التطبيق",
+  "appearance.wallpaper.1": "بنفسجي",
+  "appearance.wallpaper.2": "ذهبي",
+  "appearance.wallpaper.3": "فاتح",
+  "general.startupSound": "صوت البدء",
+  "general.startupSound.desc": "يشغّل نغمة قصيرة مع حركة افتتاح meruOS."
 }

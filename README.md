@@ -60,7 +60,7 @@ The original Nectar documentation (upstream) covers most features and settings: 
 2. Choose **Just me** or **All users**. An all-users install asks for administrator permission once.
 3. meruOS starts with a short splash, then the notch and dock appear together.
 
-Automatic updates are switched off in this build, so install new versions by downloading them from the [releases page](../../releases). **Uninstall** from Windows Settings › Apps or from **Settings › About**, either puts your taskbar back.
+meruOS checks its own [releases page](../../releases) for new versions and can download and install them from **Settings › About**. **Uninstall** from Windows Settings › Apps or from **Settings › About**, either puts your taskbar back.
 
 <details>
 <summary>Verify your download</summary>

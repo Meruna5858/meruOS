@@ -780,8 +780,12 @@
   "dock.startWith.windows": "Windows Start",
   "dock.startWith.windows.desc": "Opens the Windows Start menu",
   "appearance.wallpaper": "meruOS wallpaper",
-  "appearance.wallpaper.desc": "Set the meruOS wallpaper as your desktop background. A fresh install does this once.",
-  "appearance.wallpaper.apply": "Apply",
+  "appearance.wallpaper.desc": "Pick a meruOS wallpaper for your desktop. A fresh install uses Violet.",
   "appearance.wallpaper.done": "Applied",
-  "appearance.wallpaper.error": "Couldn't apply"
+  "appearance.wallpaper.error": "Couldn't apply",
+  "appearance.wallpaper.1": "Violet",
+  "appearance.wallpaper.2": "Gold",
+  "appearance.wallpaper.3": "Light",
+  "general.startupSound": "Startup sound",
+  "general.startupSound.desc": "Play a short chime with the meruOS opening animation."
 }
