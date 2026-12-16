@@ -291,6 +291,8 @@ function SettingsApp() {
               toggleDockSearch={settings.toggleDockSearch}
               dockSearchProvider={settings.dockSearchProvider}
               handleDockSearchProviderChange={settings.handleDockSearchProviderChange}
+              dockStartProvider={settings.dockStartProvider}
+              handleDockStartProviderChange={settings.handleDockStartProviderChange}
               dockSearchShortcut={settings.dockSearchShortcut}
               handleDockSearchShortcutChange={settings.handleDockSearchShortcutChange}
               dockCalendarEnabled={settings.dockCalendarEnabled}

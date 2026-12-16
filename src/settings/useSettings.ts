@@ -144,6 +144,9 @@ export function useSettings() {
   const [dockAttentionEnabled, setDockAttentionEnabled] = useState(true);
   const [dockConsoleWindows, setDockConsoleWindows] = useState(() => localStorage.getItem("meruos-dock-console-windows") === "true");
   const [dockSearchEnabled, setDockSearchEnabled] = useState(true);
+  const [dockStartProvider, setDockStartProvider] = useState(
+    () => localStorage.getItem("meruos-dock-start-provider") || "meruos"
+  );
   const [dockSearchProvider, setDockSearchProvider] = useState(
     () => localStorage.getItem("meruos-dock-search-provider") || "meruos"
   );
@@ -323,6 +326,7 @@ export function useSettings() {
       apply(getVal("meruos-dock-console-windows"), setDockConsoleWindows, readBool);
       apply(getVal("meruos-dock-search-enabled"), setDockSearchEnabled, readBool);
       apply(getVal("meruos-dock-search-provider"), setDockSearchProvider, (v) => v);
+      apply(getVal("meruos-dock-start-provider"), setDockStartProvider, (v) => v);
       apply(getVal("meruos-dock-search-shortcut"), setDockSearchShortcut, (v) => v);
       apply(getVal("meruos-dock-calendar-enabled"), setDockCalendarEnabled, readBool);
       apply(getVal("meruos-dock-tray-enabled"), setDockTray, (v) => v !== "false");
@@ -466,6 +470,7 @@ export function useSettings() {
     "meruos-dock-console-windows": setDockConsoleWindows,
     "meruos-dock-search-enabled": setDockSearchEnabled,
     "meruos-dock-search-provider": (v) => setDockSearchProvider(String(v)),
+    "meruos-dock-start-provider": (v) => setDockStartProvider(String(v)),
     "meruos-dock-search-shortcut": (v) => setDockSearchShortcut(String(v)),
     "meruos-dock-calendar-enabled": setDockCalendarEnabled,
     "meruos-dock-mixed-reorder": setDockMixedReorder,
@@ -844,6 +849,11 @@ export function useSettings() {
     const next = !dockAttentionEnabled;
     setDockAttentionEnabled(next);
     saveSetting("meruos-dock-attention-enabled", String(next));
+  };
+
+  const handleDockStartProviderChange = (provider: string) => {
+    setDockStartProvider(provider);
+    saveSetting("meruos-dock-start-provider", provider);
   };
 
   const handleDockSearchProviderChange = (provider: string) => {
@@ -1410,6 +1420,8 @@ export function useSettings() {
     toggleDockSearch,
     dockSearchProvider,
     handleDockSearchProviderChange,
+    dockStartProvider,
+    handleDockStartProviderChange,
     dockSearchShortcut,
     handleDockSearchShortcutChange,
     dockCalendarEnabled,

@@ -393,3 +393,65 @@ fn window_behind(hwnd: isize, area: windows::Win32::Foundation::RECT) -> bool {
     }
     false
 }
+
+// ---------------------------------------------------------------- meruOS wallpaper
+
+/// The meruOS wallpaper lives inside the exe, so the installer does not need to carry a second file.
+const MERUOS_WALLPAPER: &[u8] = include_bytes!("../../public/wallpaper/meruos-wallpaper.jpg");
+
+fn meruos_data_dir() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("meruOS"))
+}
+
+/// Writes the wallpaper next to the app's other data and makes it the desktop background.
+pub fn set_meruos_wallpaper() -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use std::os::windows::process::CommandExt;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SystemParametersInfoW, SPIF_SENDCHANGE, SPIF_UPDATEINIFILE, SPI_SETDESKWALLPAPER,
+    };
+
+    let dir = meruos_data_dir().ok_or("APPDATA is not set")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let file = dir.join("meruos-wallpaper.jpg");
+    std::fs::write(&file, MERUOS_WALLPAPER).map_err(|e| e.to_string())?;
+
+    // Fill the screen (style 10, no tiling) whatever the monitor's shape.
+    for (name, value) in [("WallpaperStyle", "10"), ("TileWallpaper", "0")] {
+        let _ = std::process::Command::new("reg.exe")
+            .args(["add", "HKCU\\Control Panel\\Desktop", "/v", name, "/t", "REG_SZ", "/d", value, "/f"])
+            .creation_flags(0x0800_0000)
+            .status();
+    }
+
+    let wide: Vec<u16> = file.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    unsafe {
+        SystemParametersInfoW(
+            SPI_SETDESKWALLPAPER,
+            0,
+            Some(wide.as_ptr() as *mut core::ffi::c_void),
+            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
+        )
+        .map_err(|e| e.to_string())
+    }
+}
+
+/// Once per user, the first time meruOS runs after being installed. Later runs and updates leave
+/// the wallpaper alone, so it can be changed back without the app undoing it.
+pub fn apply_on_first_run() {
+    let Some(dir) = meruos_data_dir() else { return };
+    let marker = dir.join(".wallpaper-applied");
+    if marker.exists() {
+        return;
+    }
+    if set_meruos_wallpaper().is_ok() {
+        let _ = std::fs::write(marker, b"1");
+    }
+}
+
+#[tauri::command]
+pub async fn apply_meruos_wallpaper() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(set_meruos_wallpaper)
+        .await
+        .map_err(|e| e.to_string())?
+}

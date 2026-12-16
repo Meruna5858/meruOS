@@ -43,7 +43,7 @@ function baseChar(ch: string): string {
   return first.toLowerCase();
 }
 
-const fold = (s: string) => Array.from(s, baseChar).join("");
+export const fold = (s: string) => Array.from(s, baseChar).join("");
 
 function scoreOne(q: string, name: string): number {
   const n = fold(name);
@@ -66,7 +66,7 @@ function scoreOne(q: string, name: string): number {
 }
 
 /** 0 when the name does not match. Several words must each match. */
-function score(query: string, name: string): number {
+export function score(query: string, name: string): number {
   const whole = scoreOne(query, name);
   if (whole > 0 || !query.includes(" ")) return whole;
   const parts = query.split(/\s+/).filter(Boolean);
@@ -75,7 +75,7 @@ function score(query: string, name: string): number {
   return scores.reduce((a, b) => a + b, 0) / scores.length - 5;
 }
 
-function Highlight({ text, query }: { text: string; query: string }) {
+export function Highlight({ text, query }: { text: string; query: string }) {
   const at = query ? fold(text).indexOf(query) : -1;
   if (at < 0) return <>{text}</>;
   return (

@@ -1,5 +1,7 @@
+import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { isLinux } from "../platform";
-import { Palette, Droplet, Contrast, Droplets, Sun, Square, Maximize2, Layers, SwatchBook, Highlighter } from "lucide-react";
+import { Palette, Droplet, Contrast, Droplets, Sun, Square, Maximize2, Layers, SwatchBook, Highlighter, Image as ImageIcon } from "lucide-react";
 import { SettingRow } from "./SettingRow";
 import { SettingSection } from "./SettingSection";
 import { Dropdown } from "./Dropdown";
@@ -73,6 +75,14 @@ export function AppearanceTab({
     themeColor.toLowerCase() === preset.color.toLowerCase() &&
     Math.abs(themeSaturation - preset.saturation) < 0.01 &&
     Math.abs(themeBrightness - preset.brightness) < 0.01;
+
+  const [wallpaperState, setWallpaperState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const applyWallpaper = () => {
+    setWallpaperState("busy");
+    invoke("apply_meruos_wallpaper")
+      .then(() => setWallpaperState("done"))
+      .catch(() => setWallpaperState("error"));
+  };
 
   return (
     <>
@@ -252,6 +262,18 @@ export function AppearanceTab({
       </SettingSection>
 
       <SettingSection id="appearance-display" title={t("appearance.display.group")}>
+        {!isLinux && (
+          <SettingRow icon={ImageIcon} label={t("appearance.wallpaper")} desc={t("appearance.wallpaper.desc")}>
+            <button type="button" className="wallpaper-apply-btn" onClick={applyWallpaper} disabled={wallpaperState === "busy"}>
+              {wallpaperState === "done"
+                ? t("appearance.wallpaper.done")
+                : wallpaperState === "error"
+                  ? t("appearance.wallpaper.error")
+                  : t("appearance.wallpaper.apply")}
+            </button>
+          </SettingRow>
+        )}
+
         <SettingRow icon={Square} label={t("appearance.corners")} desc={t("appearance.corners.desc")}>
           <label className="toggle-switch">
             <input type="checkbox" checked={cornersEnabled} onChange={toggleCorners} />

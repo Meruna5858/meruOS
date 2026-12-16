@@ -12,6 +12,7 @@ import { useT } from './i18n';
 import { PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon } from './icons';
 import { setVisibleInterval } from "./hooks/visibleInterval";
 import SearchPopup from './DockSearch';
+import StartPopup from './DockStart';
 import { appAttention } from "./attention";
 
 interface AppInfo {
@@ -600,6 +601,11 @@ const Dock = memo(function Dock() {
   const [searchAnchorX, setSearchAnchorX] = useState<number | null>(null);
   const searchBtnRef = useRef<HTMLDivElement>(null);
   const showSearchRef = useRef(false);
+  const [showStart, setShowStart] = useState(false);
+  const [startAnchorX, setStartAnchorX] = useState<number | null>(null);
+  const startBtnRef = useRef<HTMLDivElement>(null);
+  const showStartRef = useRef(false);
+  const startClosedAt = useRef(0);
   const searchClosedAt = useRef(0);
   const [renameApp, setRenameApp] = useState<AppInfo | null>(null);
   const [dockNames, setDockNames] = useState<Record<string, string>>(() => {
@@ -611,7 +617,8 @@ const Dock = memo(function Dock() {
     }
   });
   showSearchRef.current = showSearch;
-  const popupOpen = showAddPopup || showSearch || !!renameApp;
+  showStartRef.current = showStart;
+  const popupOpen = showAddPopup || showSearch || showStart || !!renameApp;
   const displayName = (app: AppInfo) =>
     dockNames[itemKey(app)] || (app.path === 'meruos-settings' && app.name === 'Settings' ? t('settings.title') : app.name);
   const saveName = (app: AppInfo, name: string) => {
@@ -1154,8 +1161,10 @@ const Dock = memo(function Dock() {
 
   const closePopup = () => {
     if (showSearchRef.current) searchClosedAt.current = Date.now();
+    if (showStartRef.current) startClosedAt.current = Date.now();
     setShowAddPopup(false);
     setShowSearch(false);
+    setShowStart(false);
     setRenameApp(null);
     invoke('set_menu_open', { open: false, rect: null }).catch(() => {});
   };
@@ -1354,8 +1363,31 @@ const Dock = memo(function Dock() {
       setSearchAnchorX(rect && rect.width > 0 ? rect.left + rect.width / 2 : null);
       closeMenu();
       setShowAddPopup(false);
+      setShowStart(false);
       setRenameApp(null);
       setShowSearch(true);
+    });
+    return () => {
+      unlisten.then(f => f());
+    };
+  }, []);
+
+  // The Start button asks this dock to open or close its Start popup.
+  useEffect(() => {
+    const unlisten = getCurrentWebviewWindow().listen("dock-start-open", () => {
+      if (showStartRef.current) {
+        closePopup();
+        return;
+      }
+      // Same click-closes-popup guard as the Search button.
+      if (Date.now() - startClosedAt.current < 300) return;
+      const rect = startBtnRef.current?.getBoundingClientRect();
+      setStartAnchorX(rect && rect.width > 0 ? rect.left + rect.width / 2 : null);
+      closeMenu();
+      setShowAddPopup(false);
+      setShowSearch(false);
+      setRenameApp(null);
+      setShowStart(true);
     });
     return () => {
       unlisten.then(f => f());
@@ -1707,6 +1739,7 @@ const Dock = memo(function Dock() {
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ opacity: { duration: 0.15, delay: 0.15 }, scale: { type: "spring", stiffness: 400, damping: 25, delay: 0.15 } }}
+                  ref={startBtnRef}
                   className="dock-icon-wrapper"
                   onContextMenu={(e) => handleContextMenu(e, startItem)}
                   onMouseEnter={() => setHoveredApp(itemKey(startItem))}
@@ -2207,6 +2240,17 @@ const Dock = memo(function Dock() {
             bottom={popupBottom}
             onSave={(name) => saveName(renameApp, name)}
             onClose={() => { setRenameApp(null); invoke('set_menu_open', { open: false, rect: null }).catch(() => {}); }}
+          />
+        )}
+        {showStart && (
+          <StartPopup
+            containerRef={popupRef}
+            onClose={closePopup}
+            scale={scale}
+            bottom={popupBottom}
+            anchorX={startAnchorX}
+            viewportWidth={viewportWidth}
+            pinnedApps={pinnedItems}
           />
         )}
         {showSearch && (

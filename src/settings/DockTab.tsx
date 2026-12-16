@@ -16,6 +16,7 @@ import { EdgeArea } from "./EdgeArea";
 import { ShortcutField } from "./ShortcutField";
 import { HotkeyRow } from "./NotchHotkey";
 
+const START_PROVIDERS = ["meruos", "windows"];
 const SEARCH_PROVIDERS = ["meruos", "windows", "cmdpal", "ptrun", "raycast", "shortcut"];
 
 const START_ICON_PRESETS = [
@@ -59,6 +60,8 @@ interface DockTabProps {
   toggleDockSearch: () => void;
   dockSearchProvider: string;
   handleDockSearchProviderChange: (provider: string) => void;
+  dockStartProvider: string;
+  handleDockStartProviderChange: (provider: string) => void;
   dockSearchShortcut: string;
   handleDockSearchShortcutChange: (shortcut: string) => void;
   dockCalendarEnabled: boolean;
@@ -117,6 +120,8 @@ export function DockTab({
   toggleDockSearch,
   dockSearchProvider,
   handleDockSearchProviderChange,
+  dockStartProvider,
+  handleDockStartProviderChange,
   dockSearchShortcut,
   handleDockSearchShortcutChange,
   dockCalendarEnabled,
@@ -295,6 +300,20 @@ export function DockTab({
                 <span className="slider"></span>
               </label>
             </SettingRow>
+
+            {!legacyMode && (
+              <SettingRow
+                icon={LayoutGrid}
+                label={t("dock.startWith")}
+                desc={t(`dock.startWith.${START_PROVIDERS.includes(dockStartProvider) ? dockStartProvider : "meruos"}.desc`)}
+              >
+                <Dropdown
+                  value={dockStartProvider}
+                  onChange={handleDockStartProviderChange}
+                  options={START_PROVIDERS.map((value) => ({ value, label: t(`dock.startWith.${value}`) }))}
+                />
+              </SettingRow>
+            )}
 
             <SettingRow icon={Search} label={t("dock.search")} desc={t("dock.search.desc")}>
               <label className="toggle-switch">

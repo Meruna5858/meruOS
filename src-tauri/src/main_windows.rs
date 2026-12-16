@@ -138,6 +138,7 @@ fn main() {
             startup::set_autostart,
             get_app_icon,
             get_installed_apps,
+            power_action,
             save_pinned_apps,
             load_pinned_apps,
             clear_icon_cache,
@@ -202,6 +203,7 @@ fn main() {
             open_battery_saver_settings,
             get_system_accent_color,
             attention::get_attention_windows,
+            wallpaper::apply_meruos_wallpaper,
             wallpaper::get_wallpaper_backdrop,
             sync_windows_accent,
             restore_windows_accent,
@@ -261,6 +263,10 @@ fn main() {
             }
 
             agent_api::start(app.handle().clone());
+
+            // A fresh install starts with the meruOS wallpaper (a development build leaves yours alone).
+            #[cfg(not(debug_assertions))]
+            std::thread::spawn(crate::wallpaper::apply_on_first_run);
 
             #[cfg(not(debug_assertions))]
             std::thread::spawn(crate::uninstall_registry::heal_uninstall_registration);

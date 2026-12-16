@@ -582,9 +582,37 @@ pub fn open_dock_extra(target: String) -> Result<(), String> {
     std::process::Command::new("explorer.exe").arg(path).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// Lock, sleep, restart or shut down, for the Start panel's power buttons.
+#[tauri::command]
+pub async fn power_action(action: String) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    let (program, args): (&str, &[&str]) = match action.as_str() {
+        "lock" => ("rundll32.exe", &["user32.dll,LockWorkStation"]),
+        // Sleeps, or hibernates when Windows has hibernation turned on.
+        "sleep" => ("rundll32.exe", &["powrprof.dll,SetSuspendState", "0,1,0"]),
+        "restart" => ("shutdown.exe", &["/r", "/t", "0"]),
+        "shutdown" => ("shutdown.exe", &["/s", "/t", "0"]),
+        _ => return Err(format!("unknown power action: {action}")),
+    };
+    std::process::Command::new(program)
+        .args(args)
+        .creation_flags(0x0800_0000)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn open_app(app: AppHandle, window: Window, app_name: String, args: Option<String>) {
     if app_name == "start" {
+        let legacy = get_setting_str(&app, "meruos-legacy-mode").is_some_and(|v| v == "true");
+        let provider = if legacy { String::new() } else { get_setting_str(&app, "meruos-dock-start-provider").unwrap_or_default() };
+        // meruOS's own Start panel is the default; "windows" brings the Windows Start menu back.
+        // It is drawn by the dock window, so hand the click back to the one that sent it.
+        if !legacy && (provider.is_empty() || provider == "meruos") {
+            let _ = app.emit_to(window.label(), "dock-start-open", ());
+            return;
+        }
         toggle_start_menu();
         return;
     }

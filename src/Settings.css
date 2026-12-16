@@ -1975,3 +1975,25 @@ input:checked + .slider:before {
 .platform-linux.light-mode {
   --window-bg: rgb(240, 240, 244);
 }
+
+.wallpaper-apply-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--meruos-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  background: var(--meruos-group-bg, rgba(255, 255, 255, 0.07));
+  color: var(--meruos-text, #fff);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.wallpaper-apply-btn:hover:not(:disabled) {
+  border-color: var(--meruos-accent, #007aff);
+}
+
+.wallpaper-apply-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
