@@ -13,11 +13,12 @@ struct Kind {
     height: f64,
 }
 
-const KINDS: [Kind; 4] = [
+const KINDS: [Kind; 5] = [
     Kind { id: "clock", setting: "meruos-widget-clock", width: 280.0, height: 160.0 },
     Kind { id: "weather", setting: "meruos-widget-weather", width: 240.0, height: 160.0 },
     Kind { id: "calendar", setting: "meruos-widget-calendar", width: 300.0, height: 330.0 },
     Kind { id: "notes", setting: "meruos-widget-notes", width: 260.0, height: 240.0 },
+    Kind { id: "music", setting: "meruos-widget-music", width: 340.0, height: 160.0 },
 ];
 
 /// Counts window moves, so only the last move of a drag gets saved.

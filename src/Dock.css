@@ -983,13 +983,28 @@ body {
 /* Search popup: the add-app popup's look, with a subtitle line and key hints */
 .search-popup {
   width: 400px;
-  height: auto;
-  max-height: 440px;
+  height: 148px;
+  max-height: calc(100vh - 24px);
+  flex-shrink: 1;
 }
 
 .search-popup .popup-apps-scroll {
-  flex: 0 1 auto;
-  max-height: 376px;
+  flex: 1 1 0;
+  max-height: none;
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.search-popup .popup-app-row {
+  min-height: 36px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.search-popup .popup-hints {
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .popup-app-text {
@@ -1056,13 +1071,47 @@ body {
 /* ---- Start popup ---- */
 .start-popup {
   width: 420px;
-  height: auto;
-  max-height: 520px;
+  height: 174px;
+  max-height: calc(100vh - 24px);
+  flex-shrink: 1;
 }
 
 .start-popup .popup-apps-scroll {
-  flex: 0 1 auto;
-  max-height: 420px;
+  flex: 1 1 0;
+  max-height: none;
+  min-height: 0;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.start-popup .popup-search-row {
+  margin-bottom: 2px;
+}
+
+.start-popup .start-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  padding: 0 4px 2px;
+}
+
+.start-popup .start-tile {
+  gap: 3px;
+  padding: 3px 2px;
+}
+
+.start-popup .start-tile-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.start-popup .start-tile-name {
+  max-width: 58px;
+  font-size: 9px;
+}
+
+.start-popup .start-footer {
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
 .start-grid {

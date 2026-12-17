@@ -8,6 +8,7 @@ import { daysSinceWeekStart, useWeekStart } from "./weekStart";
 import { useCaldav } from "./hooks/useCaldav";
 import { useSettingsSync } from "./hooks/useSettingsSync";
 import { useWeather } from "./hooks/useWeather";
+import { Music2, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 
 // A desktop widget is a small window; its label ("widget-clock", "widget-weather") says which one it is.
 const appWindow = getCurrentWebviewWindow();
@@ -20,6 +21,7 @@ const BASE: Record<string, [number, number]> = {
   weather: [240, 160],
   calendar: [300, 330],
   notes: [260, 240],
+  music: [340, 160],
 };
 
 // Per-widget choices from Settings > Widgets (meruos-widget-opt-*). They follow changes live.
@@ -306,6 +308,66 @@ function NotesWidget() {
   );
 }
 
+interface WidgetMediaInfo {
+  title: string;
+  artist: string;
+  is_playing: boolean;
+  has_media: boolean;
+  artwork?: string[] | null;
+}
+
+function MusicWidget() {
+  const t = useT();
+  const [media, setMedia] = useState<WidgetMediaInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      invoke<WidgetMediaInfo | null>("get_media_info")
+        .then((next) => { if (active) setMedia(next); })
+        .catch(() => {});
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 1500);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const control = (command: string) => (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    invoke(command).catch(() => {});
+  };
+  const hasMedia = Boolean(media?.has_media);
+  const artwork = hasMedia ? media?.artwork?.[0] : undefined;
+
+  return (
+    <div className="widget-music-body">
+      <div className="widget-music-art">
+        {artwork ? <img src={artwork} alt="" draggable={false} /> : <Music2 size={30} strokeWidth={1.5} />}
+      </div>
+      <div className="widget-music-main">
+        <div className="widget-music-track">
+          <div className="widget-line">{hasMedia ? media?.title : t("widgets.music.waiting")}</div>
+          <div className="widget-sub">{hasMedia ? media?.artist : t("widgets.music.desc")}</div>
+        </div>
+        <div className="widget-music-controls">
+          <button className="widget-btn" onClick={control("media_previous")} disabled={!hasMedia} aria-label={t("media.previous")}>
+            <SkipBack size={17} />
+          </button>
+          <button className="widget-btn widget-music-play" onClick={control("media_play_pause")} disabled={!hasMedia} aria-label={media?.is_playing ? t("media.pause") : t("media.play")}>
+            {media?.is_playing ? <Pause size={17} /> : <Play size={17} />}
+          </button>
+          <button className="widget-btn" onClick={control("media_next")} disabled={!hasMedia} aria-label={t("media.next")}>
+            <SkipForward size={17} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Widget() {
   useEffect(() => initTheme(), []);
   const scale = useScale();
@@ -333,7 +395,7 @@ export default function Widget() {
         {...(editing ? { "data-tauri-drag-region": true } : {})}
         style={{ ["--s" as string]: scale, width: `${100 / scale}vw`, height: `${100 / scale}vh` }}
       >
-        {kind === "weather" ? <WeatherWidget /> : kind === "calendar" ? <CalendarWidget editing={editing} /> : kind === "notes" ? <NotesWidget /> : <ClockWidget />}
+        {kind === "weather" ? <WeatherWidget /> : kind === "calendar" ? <CalendarWidget editing={editing} /> : kind === "notes" ? <NotesWidget /> : kind === "music" ? <MusicWidget /> : <ClockWidget />}
       </div>
       {editing && CORNERS.map((corner) => (
         <span key={corner} className={`widget-grip grip-${corner}`} onPointerDown={resize(corner)} />

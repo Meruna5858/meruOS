@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { CalendarDays, Clock, CloudSun, StickyNote } from "lucide-react";
+import { CalendarDays, Clock, CloudSun, Music2, StickyNote } from "lucide-react";
 import { SettingRow } from "./SettingRow";
 import { useT } from "../i18n";
 
@@ -38,6 +38,7 @@ export function DesktopWidgets({ onSynced }: { onSynced?: () => void } = {}) {
       <WidgetToggle onSynced={onSynced} settingKey="meruos-widget-weather" icon={CloudSun} label={t("widgets.weather")} desc={t("widgets.weather.desc")} />
       <WidgetToggle onSynced={onSynced} settingKey="meruos-widget-calendar" icon={CalendarDays} label={t("widgets.calendar")} desc={t("widgets.calendar.desc")} />
       <WidgetToggle onSynced={onSynced} settingKey="meruos-widget-notes" icon={StickyNote} label={t("widgets.notes")} desc={t("widgets.notes.desc")} />
+      <WidgetToggle onSynced={onSynced} settingKey="meruos-widget-music" icon={Music2} label={t("widgets.music")} desc={t("widgets.music.desc")} />
     </>
   );
 }
