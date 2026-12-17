@@ -215,6 +215,14 @@ body {
   -webkit-app-region: no-drag;
 }
 
+.widgets-page-description {
+  margin: 0;
+  padding: 11px 12px 13px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* Custom Scrollbar */
 .settings-content::-webkit-scrollbar {
   width: 5px;

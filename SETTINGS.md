@@ -293,3 +293,17 @@ with open(path, 'w') as f: json.dump(settings, f)
 - `auto-hide` mode values in `meruos-dock-mode` and `meruos-notch-mode` are legacy aliases for `smart` — they are mapped automatically.
 - Changing `meruos-scale` triggers AppBar re-registration to adjust reserved screen space.
 - Theme changes (`meruos-theme-*`) are applied by reading all theme values from `localStorage` and calling `applyTheme()` — the theme system depends on all the theme keys being in sync.
+
+## Desktop widgets
+
+| Key | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `meruos-widget-clock` | `true` / `false` | `false` | Shows the clock card on the desktop. |
+| `meruos-widget-weather` | `true` / `false` | `false` | Shows the weather card on the desktop. |
+| `meruos-widget-calendar` | `true` / `false` | `false` | Shows the month calendar card on the desktop. |
+| `meruos-widget-notes` | `true` / `false` | `false` | Shows the sticky note card on the desktop. |
+| `meruos-widget-notes-text` | string | empty | The text of the note. Saved while you type. |
+| `meruos-widget-size-clock`, `meruos-widget-size-weather`, `meruos-widget-size-calendar`, `meruos-widget-size-notes` | `"w,h"` | default size | Size of each card in screen pixels (0.7x to 2.5x the default). Saved when you drag a corner. |
+| `meruos-widget-pos-clock`, `meruos-widget-pos-weather`, `meruos-widget-pos-calendar`, `meruos-widget-pos-notes` | `"x,y"` | top right | Where each card sits, in screen pixels. Saved when you drag a card. |
+
+The cards follow Settings > Appearance > Style (Solid, Frosted, Liquid, Material), light or dark mode and the accent colour.

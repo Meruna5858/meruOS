@@ -2,6 +2,22 @@
 
 Each release's notes on GitHub are taken from the section below that matches its version.
 
+## [1.13.1]
+
+### Added
+- Calendar widget: a month calendar on the desktop with today highlighted, your week start, and your next events when a calendar is connected.
+- Notes widget: a sticky note on the desktop that saves itself as you type.
+- Widgets can be resized by dragging any corner; everything scales together and the size is remembered.
+
+### Changed
+- Desktop widgets now follow Settings > Appearance > Style (Solid, Frosted, Liquid, Material), light or dark mode and the accent colour.
+- New widgets line up in extra columns instead of running off the screen.
+
+## [1.13.0] - 2026-12-17
+
+### What's New
+- **Desktop widgets.** A clock card and a weather card that sit on your desktop, under every window. Drag them anywhere; they remember their place. Turn them on in Settings › Appearance. The weather card uses the city from Notch › Weather. (Win+D hides them along with your windows.)
+
 ## [1.12.4] - 2026-12-16
 
 ### What's New

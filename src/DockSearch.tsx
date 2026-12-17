@@ -21,6 +21,18 @@ interface AppInfo {
 
 type Kind = "calc" | "running" | "app" | "action" | "url" | "web";
 
+const RECENT_APPS_KEY = "meruos-search-recent-apps";
+const RECENT_APPS_LIMIT = 8;
+
+function readRecentApps(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(RECENT_APPS_KEY) || "[]");
+    return Array.isArray(value) ? value.filter((path): path is string => typeof path === "string").slice(0, RECENT_APPS_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
 interface Item {
   id: string;
   kind: Kind;
@@ -282,6 +294,7 @@ export default function SearchPopup({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const [apps, setApps] = useState<AppInfo[]>([]);
+  const [recentPaths, setRecentPaths] = useState<string[]>(readRecentApps);
   const [loading, setLoading] = useState(true);
   const [icons, setIcons] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
@@ -308,12 +321,29 @@ export default function SearchPopup({
   }, []);
 
   const running = useMemo(() => runningApps.filter((a) => a.path !== "start"), [runningApps]);
+  const rememberRecent = useCallback((app: AppInfo) => {
+    if (!app.path) return;
+    const next = [app.path, ...recentPaths.filter((path) => path !== app.path)].slice(0, RECENT_APPS_LIMIT);
+    try {
+      localStorage.setItem(RECENT_APPS_KEY, JSON.stringify(next));
+    } catch {
+      // Recent apps still work for this popup even if storage is unavailable.
+    }
+    setRecentPaths(next);
+  }, [recentPaths]);
+  const recentApps = useMemo(() => {
+    const available = [...running, ...apps];
+    return recentPaths
+      .map((path) => available.find((app) => app.path === path))
+      .filter((app): app is AppInfo => Boolean(app));
+  }, [apps, recentPaths, running]);
 
   // ------------------------------------------------------------ results
 
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     const runningTitle = t("search.section.running");
+    const recentTitle = t("search.section.recent");
     const appsTitle = t("search.section.apps");
 
     const switchTo = (app: AppInfo) => async () => {
@@ -325,10 +355,12 @@ export default function SearchPopup({
       } else {
         await invoke("open_app", { appName: app.path, args: app.args ?? null });
       }
+      rememberRecent(app);
     };
     const launch = (app: AppInfo) => async () => {
       onClose();
       await invoke("open_app", { appName: app.path, args: app.args ?? null });
+      rememberRecent(app);
     };
     const runningItem = (app: AppInfo): Item => ({
       id: `r:${app.path}:${app.hwnd ?? ""}`,
@@ -353,13 +385,29 @@ export default function SearchPopup({
       hint: t("search.hint.open"),
       run: launch(app),
     });
+    const recentItem = (app: AppInfo): Item => ({
+      id: `recent:${app.path}`,
+      kind: "app",
+      section: recentTitle,
+      title: app.name,
+      subtitle: t("search.app"),
+      app,
+      hint: t("search.hint.open"),
+      run: launch(app),
+    });
 
-    // Nothing typed yet: what is open, then the apps A to Z.
+    // Nothing typed yet: what is open, recently used apps, then the remaining apps A to Z.
     if (!q) {
       const seen = new Set<string>();
       for (const app of running) {
         seen.add(fold(app.name));
         out.push(runningItem(app));
+      }
+      for (const app of recentApps) {
+        const name = fold(app.name);
+        if (seen.has(name)) continue;
+        seen.add(name);
+        out.push(recentItem(app));
       }
       for (const app of apps) {
         if (out.length >= 30) break;
@@ -456,7 +504,7 @@ export default function SearchPopup({
       },
     });
     return out;
-  }, [q, query, apps, running, t, onClose]);
+  }, [q, query, apps, running, recentApps, rememberRecent, t, onClose]);
 
   useEffect(() => {
     setSelected(0);

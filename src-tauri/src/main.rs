@@ -39,6 +39,7 @@ mod i18n;
 #[cfg(windows)] mod webview_args;
 #[cfg(windows)] mod on_demand_windows;
 #[cfg(windows)] mod wallpaper;
+#[cfg(windows)] mod widgets;
 #[cfg(windows)] mod live_preview;
 
 // Linux backend

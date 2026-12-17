@@ -431,7 +431,7 @@
   "widgets.left": "يسار",
   "widgets.right": "يمين",
   "widgets.drop": "أفلت هنا",
-  "widgets.weather": "الطقس",
+  "widgets.weather": "أداة الطقس",
   "widgets.battery": "البطارية",
   "widgets.cpu": "المعالج",
   "widgets.ram": "الذاكرة",
@@ -787,5 +787,15 @@
   "appearance.wallpaper.2": "ذهبي",
   "appearance.wallpaper.3": "فاتح",
   "general.startupSound": "صوت البدء",
-  "general.startupSound.desc": "يشغّل نغمة قصيرة مع حركة افتتاح meruOS."
+  "general.startupSound.desc": "يشغّل نغمة قصيرة مع حركة افتتاح meruOS.",
+  "widgets.clock": "أداة الساعة",
+  "widgets.clock.desc": "بطاقة ساعة على سطح المكتب تحت نوافذك. اسحبها إلى المكان الذي تريده.",
+  "widgets.weather.desc": "بطاقة طقس على سطح المكتب. تستخدم المدينة من Notch › الطقس.",
+  "widgets.weather.waiting": "بانتظار بيانات الطقس",
+  "widgets.calendar": "أداة التقويم",
+  "widgets.calendar.desc": "تقويم شهري على سطح المكتب. يعرض أحداثك القادمة عند ربط تقويم.",
+  "widgets.notes": "أداة الملاحظات",
+  "widgets.notes.desc": "ملاحظة لاصقة على سطح المكتب. اكتب فيها وتُحفظ تلقائيًا.",
+  "widgets.notes.placeholder": "اكتب شيئًا…",
+  "widgets.notes.title": "ملاحظات"
 }

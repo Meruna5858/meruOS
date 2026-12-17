@@ -1,0 +1,365 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+.widget {
+  --w-radius: 28px;
+  --w-fill: var(--meruos-bg-expanded, rgba(26, 27, 34, 0.9));
+  --w-glow: color-mix(in srgb, var(--meruos-accent, #7a3df0) 26%, transparent);
+  --w-rim: var(--meruos-border, rgba(255, 255, 255, 0.12));
+  --w-chip: var(--meruos-group-bg, rgba(255, 255, 255, 0.07));
+  position: relative;
+  box-sizing: border-box;
+  transform: scale(var(--s, 1));
+  transform-origin: 0 0;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--w-radius);
+  color: var(--meruos-text, #fff);
+  border: 1px solid var(--w-rim);
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--w-glow), transparent 70%),
+    var(--w-fill);
+  cursor: grab;
+}
+
+/* The card follows Settings > Appearance > Style, like the notch and dock do. */
+
+/* Solid: one flat fill, no outline, tighter corners */
+:root.style-solid .widget {
+  --w-radius: 22px;
+  --w-rim: transparent;
+  background: var(--w-fill);
+}
+
+/* Material: tonal surface tinted by the accent, rounder, with the theme outline */
+:root.style-material .widget {
+  --w-radius: 34px;
+  --w-fill: color-mix(in srgb, var(--meruos-accent, #7a3df0) 16%, var(--meruos-bg-expanded, #1a1b22));
+  --w-chip: color-mix(in srgb, var(--meruos-accent, #7a3df0) 22%, transparent);
+  background: var(--w-fill);
+}
+
+/* Frosted: hazy see-through fill with a soft white veil and a fine rim */
+:root.style-frosted .widget {
+  --w-radius: 26px;
+  --w-rim: rgba(255, 255, 255, 0.2);
+  --w-fill: color-mix(in srgb, var(--meruos-bg-expanded, #1a1b22) 72%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+    radial-gradient(110% 80% at 0% 0%, var(--w-glow), transparent 65%),
+    var(--w-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Liquid: glossy, bright top sheen, a glow from below and a lit rim */
+:root.style-liquid .widget {
+  --w-radius: 36px;
+  --w-rim: rgba(255, 255, 255, 0.28);
+  --w-fill: color-mix(in srgb, var(--meruos-bg-expanded, #1a1b22) 66%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(120% 70% at 50% 120%, color-mix(in srgb, var(--meruos-accent, #7a3df0) 38%, transparent), transparent 70%),
+    var(--w-fill);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -10px 24px rgba(255, 255, 255, 0.05);
+}
+
+/* Light mode: dark outline instead of a white rim, softer sheen */
+:root.light-mode .widget {
+  --w-rim: rgba(0, 0, 0, 0.12);
+}
+:root.light-mode.style-solid .widget {
+  --w-rim: transparent;
+}
+:root.light-mode.style-frosted .widget {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.2)),
+    radial-gradient(110% 80% at 0% 0%, var(--w-glow), transparent 65%),
+    var(--w-fill);
+}
+:root.light-mode.style-liquid .widget {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -10px 24px rgba(255, 255, 255, 0.2);
+}
+
+.widget:active {
+  cursor: grabbing;
+}
+
+.widget * {
+  pointer-events: none;
+}
+
+/* Calendar buttons and the notes field are the only parts that take the mouse. */
+.widget .widget-btn,
+.widget .widget-notes-text {
+  pointer-events: auto;
+}
+
+.widget-time {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 54px;
+  font-weight: 300;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-time small {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--meruos-text-muted, rgba(255, 255, 255, 0.55));
+}
+
+.widget-line {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-sub {
+  font-size: 13px;
+  min-height: 16px;
+  color: var(--meruos-text-muted, rgba(255, 255, 255, 0.55));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-weather-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--meruos-accent, #ffcf4a);
+}
+
+.widget-weather-top .widget-time {
+  color: var(--meruos-text, #fff);
+}
+
+/* Calendar */
+.widget-calendar,
+.widget-notes {
+  justify-content: flex-start;
+  padding: 16px 18px;
+  gap: 8px;
+}
+
+.widget-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.widget-cal-head .widget-line {
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.widget-cal-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.widget-btn {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--meruos-text, #fff);
+  background: var(--w-chip);
+  cursor: pointer;
+}
+
+.widget-btn:hover {
+  background: color-mix(in srgb, var(--meruos-accent, #7a3df0) 35%, transparent);
+}
+
+.widget-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 3px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-cal-dow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--meruos-text-muted, rgba(255, 255, 255, 0.55));
+}
+
+.widget-cal-day {
+  position: relative;
+  justify-self: center;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  border-radius: 50%;
+}
+
+.widget-cal-day.outside {
+  opacity: 0.32;
+}
+
+.widget-cal-day.today {
+  font-weight: 700;
+  color: var(--meruos-on-highlight, #fff);
+  background: var(--meruos-highlight, var(--meruos-accent, #7a3df0));
+}
+
+:root.style-material .widget-cal-day {
+  border-radius: 12px;
+}
+
+:root.style-solid .widget-cal-day.today {
+  border-radius: 9px;
+}
+
+.widget-cal-day.has-event::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--meruos-accent, #7a3df0);
+}
+
+.widget-cal-day.today.has-event::after {
+  background: var(--meruos-on-highlight, #fff);
+}
+
+.widget-cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--meruos-border, rgba(255, 255, 255, 0.12));
+}
+
+.widget-cal-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.widget-cal-event i {
+  flex: none;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.widget-cal-event-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Notes */
+.widget-notes-head {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meruos-accent, #ffcf4a);
+}
+
+.widget-notes-text {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: calc(var(--w-radius) - 14px);
+  background: var(--w-chip);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  cursor: text;
+  user-select: text;
+  color: var(--meruos-text, #fff);
+}
+
+.widget-notes-text::placeholder {
+  color: var(--meruos-text-muted, rgba(255, 255, 255, 0.5));
+}
+
+.widget-notes-text::-webkit-scrollbar {
+  width: 6px;
+}
+
+.widget-notes-text::-webkit-scrollbar-thumb {
+  background: var(--meruos-scrollbar-thumb, rgba(255, 255, 255, 0.2));
+  border-radius: 3px;
+}
+
+/* Corner handles for resizing. Invisible, but the cursor changes over them. */
+.widget-grip {
+  position: fixed;
+  z-index: 10;
+  width: 22px;
+  height: 22px;
+}
+
+.grip-NorthWest {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.grip-SouthEast {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.grip-NorthEast {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.grip-SouthWest {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}

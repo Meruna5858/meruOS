@@ -431,7 +431,7 @@
   "widgets.left": "左侧",
   "widgets.right": "右侧",
   "widgets.drop": "拖放到此处",
-  "widgets.weather": "天气",
+  "widgets.weather": "天气小组件",
   "widgets.battery": "电池",
   "widgets.cpu": "CPU",
   "widgets.ram": "内存",
@@ -787,5 +787,15 @@
   "appearance.wallpaper.2": "金色",
   "appearance.wallpaper.3": "浅色",
   "general.startupSound": "启动音效",
-  "general.startupSound.desc": "在 meruOS 开场动画时播放一段短音效。"
+  "general.startupSound.desc": "在 meruOS 开场动画时播放一段短音效。",
+  "widgets.clock": "时钟小组件",
+  "widgets.clock.desc": "桌面上的时钟卡片，位于所有窗口下方。可拖到任意位置。",
+  "widgets.weather.desc": "桌面上的天气卡片，使用 Notch › 天气中的城市。",
+  "widgets.weather.waiting": "正在获取天气",
+  "widgets.calendar": "日历小组件",
+  "widgets.calendar.desc": "桌面上的月历。连接日历后会显示即将到来的日程。",
+  "widgets.notes": "便笺小组件",
+  "widgets.notes.desc": "桌面上的便利贴。直接输入，自动保存。",
+  "widgets.notes.placeholder": "写点什么…",
+  "widgets.notes.title": "便笺"
 }

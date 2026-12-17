@@ -204,6 +204,7 @@ fn main() {
             get_system_accent_color,
             attention::get_attention_windows,
             wallpaper::apply_meruos_wallpaper,
+            widgets::sync_widgets,
             wallpaper::get_wallpaper_backdrop,
             sync_windows_accent,
             restore_windows_accent,
@@ -267,6 +268,15 @@ fn main() {
             // A fresh install starts with the meruOS wallpaper (a development build leaves yours alone).
             #[cfg(not(debug_assertions))]
             std::thread::spawn(crate::wallpaper::apply_on_first_run);
+
+            // Widgets the user switched on come back after a restart.
+            {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_millis(2500)).await;
+                    crate::widgets::sync(&handle);
+                });
+            }
 
             #[cfg(not(debug_assertions))]
             std::thread::spawn(crate::uninstall_registry::heal_uninstall_registration);

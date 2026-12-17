@@ -431,7 +431,7 @@
   "widgets.left": "Izquierda",
   "widgets.right": "Derecha",
   "widgets.drop": "Suelta aquí",
-  "widgets.weather": "Tiempo",
+  "widgets.weather": "Widget del tiempo",
   "widgets.battery": "Batería",
   "widgets.cpu": "CPU",
   "widgets.ram": "RAM",
@@ -787,5 +787,15 @@
   "appearance.wallpaper.2": "Dorado",
   "appearance.wallpaper.3": "Claro",
   "general.startupSound": "Sonido de inicio",
-  "general.startupSound.desc": "Reproduce un breve sonido con la animación de inicio de meruOS."
+  "general.startupSound.desc": "Reproduce un breve sonido con la animación de inicio de meruOS.",
+  "widgets.clock": "Widget de reloj",
+  "widgets.clock.desc": "Una tarjeta de reloj en el escritorio, bajo tus ventanas. Arrástrala donde quieras.",
+  "widgets.weather.desc": "Una tarjeta del tiempo en el escritorio. Usa la ciudad de Notch › Tiempo.",
+  "widgets.weather.waiting": "Esperando el tiempo",
+  "widgets.calendar": "Widget de calendario",
+  "widgets.calendar.desc": "Un calendario mensual en el escritorio. Muestra tus próximos eventos si hay un calendario conectado.",
+  "widgets.notes": "Widget de notas",
+  "widgets.notes.desc": "Una nota adhesiva en el escritorio. Escribe y se guarda sola.",
+  "widgets.notes.placeholder": "Escribe algo…",
+  "widgets.notes.title": "Notas"
 }

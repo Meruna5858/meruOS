@@ -1,4 +1,5 @@
 import type { SettingsTab } from "./types";
+import { isLinux } from "../platform";
 
 export interface SearchEntry {
   key: string;
@@ -18,6 +19,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
     "appearance.color", "appearance.opacity", "appearance.saturation", "appearance.brightness", "appearance.corners",
     "appearance.scale", "appearance.glassWallpaper", "appearance.syncWindowsAccent",
   ]),
+  ...(!isLinux ? group("widgets", ["widgets.clock", "widgets.weather", "widgets.calendar", "widgets.notes"]) : []),
   ...group("notch", [
     "notch.behavior", "notch.calendar", "notch.calendarSync", "notch.timer", "notch.timerSound", "notch.timerProgress",
     "notch.stopwatch", "notch.dualClock", "notch.date", "notch.dateFormat", "notch.datePosition", "notch.musicMode", "notch.compactMode", "notch.mediaLayout", "notch.artworkTheme",
@@ -45,6 +47,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
 export const TAB_KEYS: Record<string, string> = {
   general: "tabs.general",
   appearance: "tabs.appearance",
+  widgets: "tabs.widgets",
   notch: "tabs.notch",
   dock: "tabs.dock",
   overlays: "tabs.overlays",
@@ -52,7 +55,9 @@ export const TAB_KEYS: Record<string, string> = {
   diagnostics: "tabs.diagnostics",
 };
 
-export const TAB_ENTRIES: SearchEntry[] = Object.keys(TAB_KEYS).map((tab) => ({ key: TAB_KEYS[tab], tab: tab as SettingsTab }));
+export const TAB_ENTRIES: SearchEntry[] = Object.keys(TAB_KEYS)
+  .filter((tab) => tab !== "widgets" || !isLinux)
+  .map((tab) => ({ key: TAB_KEYS[tab], tab: tab as SettingsTab }));
 
 export const KEYWORDS: Record<string, string> = {
   "general.launchAtLogin": "startup boot autostart start with windows run on startup login",

@@ -431,7 +431,7 @@
   "widgets.left": "Lewo",
   "widgets.right": "Prawo",
   "widgets.drop": "Upuść tutaj",
-  "widgets.weather": "Pogoda",
+  "widgets.weather": "Widżet pogody",
   "widgets.battery": "Bateria",
   "widgets.cpu": "CPU",
   "widgets.ram": "RAM",
@@ -787,5 +787,15 @@
   "appearance.wallpaper.2": "Złoto",
   "appearance.wallpaper.3": "Jasna",
   "general.startupSound": "Dźwięk startowy",
-  "general.startupSound.desc": "Odtwarza krótki dźwięk z animacją startową meruOS."
+  "general.startupSound.desc": "Odtwarza krótki dźwięk z animacją startową meruOS.",
+  "widgets.clock": "Widżet zegara",
+  "widgets.clock.desc": "Karta z zegarem na pulpicie, pod oknami. Przeciągnij ją, gdzie chcesz.",
+  "widgets.weather.desc": "Karta z pogodą na pulpicie. Używa miasta z Notch › Pogoda.",
+  "widgets.weather.waiting": "Czekam na pogodę",
+  "widgets.calendar": "Widget kalendarza",
+  "widgets.calendar.desc": "Miesięczny kalendarz na pulpicie. Pokazuje nadchodzące wydarzenia, gdy kalendarz jest połączony.",
+  "widgets.notes": "Widget notatek",
+  "widgets.notes.desc": "Karteczka na pulpicie. Wpisz tekst, zapisze się sam.",
+  "widgets.notes.placeholder": "Napisz coś…",
+  "widgets.notes.title": "Notatki"
 }

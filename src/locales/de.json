@@ -431,7 +431,7 @@
   "widgets.left": "Links",
   "widgets.right": "Rechts",
   "widgets.drop": "Hier ablegen",
-  "widgets.weather": "Wetter",
+  "widgets.weather": "Wetter-Widget",
   "widgets.battery": "Akku",
   "widgets.cpu": "CPU",
   "widgets.ram": "RAM",
@@ -787,5 +787,15 @@
   "appearance.wallpaper.2": "Gold",
   "appearance.wallpaper.3": "Hell",
   "general.startupSound": "Startklang",
-  "general.startupSound.desc": "Spielt zur meruOS-Startanimation einen kurzen Klang."
+  "general.startupSound.desc": "Spielt zur meruOS-Startanimation einen kurzen Klang.",
+  "widgets.clock": "Uhr-Widget",
+  "widgets.clock.desc": "Eine Uhrkarte auf dem Desktop, unter deinen Fenstern. Zieh sie an die gewünschte Stelle.",
+  "widgets.weather.desc": "Eine Wetterkarte auf dem Desktop. Nutzt die Stadt aus Notch › Wetter.",
+  "widgets.weather.waiting": "Warte auf Wetterdaten",
+  "widgets.calendar": "Kalender-Widget",
+  "widgets.calendar.desc": "Ein Monatskalender auf dem Desktop. Zeigt bevorstehende Termine, wenn ein Kalender verbunden ist.",
+  "widgets.notes": "Notizen-Widget",
+  "widgets.notes.desc": "Eine Haftnotiz auf dem Desktop. Einfach tippen, sie speichert sich selbst.",
+  "widgets.notes.placeholder": "Schreib etwas…",
+  "widgets.notes.title": "Notizen"
 }
