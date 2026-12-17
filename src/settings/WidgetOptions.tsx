@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { CalendarDays, Clock, CloudSun, MapPin, Palette, StickyNote, Type, Timer, ListChecks, CalendarCheck } from "lucide-react";
+import { CalendarDays, Clock, CloudSun, MapPin, Palette, Type, Timer, ListChecks, CalendarCheck } from "lucide-react";
 import { SettingSection } from "./SettingSection";
 import { SettingRow } from "./SettingRow";
 import { Dropdown } from "./Dropdown";
