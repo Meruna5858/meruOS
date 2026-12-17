@@ -1,7 +1,7 @@
 //! In-memory, text-only clipboard history for the notch.
 use std::{sync::{Mutex, OnceLock}, time::{Duration, SystemTime, UNIX_EPOCH}};
 use tauri::{AppHandle, Emitter};
-use windows::Win32::System::{DataExchange::{CloseClipboard, GetClipboardData, GetClipboardSequenceNumber, OpenClipboard}, Memory::{GlobalLock, GlobalSize, GlobalUnlock, HGLOBAL}, Ole::CF_UNICODETEXT};
+use windows::Win32::{Foundation::HGLOBAL, System::{DataExchange::{CloseClipboard, GetClipboardData, GetClipboardSequenceNumber, OpenClipboard}, Memory::{GlobalLock, GlobalSize, GlobalUnlock}, Ole::CF_UNICODETEXT}};
 
 const MAX_ITEMS: usize = 20;
 const MAX_TEXT_UNITS: usize = 4000;
