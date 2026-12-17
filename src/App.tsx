@@ -23,6 +23,8 @@ import { useStopwatch } from "./hooks/useStopwatch";
 import { t as translate, useT } from "./i18n";
 import { NotchShelf, useShelf } from "./components/NotchShelf";
 import { parseCcLayout, parsePanelOrder, resolveCcLayout, type CcKind } from "./panelOrder";
+import { isLinux } from "./platform";
+import { ClipboardHistory } from "./ClipboardHistory";
 import { NotchProgressBorder } from "./components/NotchProgressBorder";
 import { SurfaceShape } from "./components/SurfaceShape";
 import { playAgentSound } from "./agentSounds";
@@ -566,7 +568,7 @@ function App() {
   const dockModeInitial = useRef(true);
   const notchModeInitial = useRef(true);
 
-  const [meruosMode, setMeruosMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'agent'>('status');
+  const [meruosMode, setMeruosMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'clipboard' | 'agent'>('status');
   const [tourActive, setTourActive] = useState(false);
 
   const isAnyInteraction = isHovered || isNotchHovered || isEdgeHovered;
@@ -738,6 +740,7 @@ function App() {
   const [settingsRememberMode, setSettingsRememberMode] = useState(() => localStorage.getItem("meruos-notch-remember-mode") === "true");
   const [panelControlCenter, setPanelControlCenter] = useState(() => localStorage.getItem("meruos-panel-control-center-enabled") !== "false");
   const [panelShelf, setPanelShelf] = useState(() => localStorage.getItem("meruos-panel-shelf-enabled") !== "false");
+  const [panelClipboard, setPanelClipboard] = useState(() => localStorage.getItem("meruos-panel-clipboard-enabled") !== "false");
   const [panelStatus, setPanelStatus] = useState(() => localStorage.getItem("meruos-panel-status-enabled") !== "false");
   const [panelOrder, setPanelOrder] = useState(() => parsePanelOrder(localStorage.getItem("meruos-panel-order")));
   const [ccLayout, setCcLayout] = useState(() => parseCcLayout(localStorage.getItem("meruos-cc-layout")));
@@ -992,6 +995,7 @@ function App() {
       "meruos-shelf-persist": setSettingsShelfPersist,
       "meruos-notch-remember-mode": setSettingsRememberMode,
       "meruos-panel-control-center-enabled": (v) => setPanelControlCenter(v !== false && v !== "false"),
+      "meruos-panel-clipboard-enabled": (v) => setPanelClipboard(v !== false && v !== "false"),
       "meruos-panel-shelf-enabled": (v) => setPanelShelf(v !== false && v !== "false"),
       "meruos-panel-status-enabled": (v) => setPanelStatus(v !== false && v !== "false"),
       "meruos-panel-order": (v) => setPanelOrder(parsePanelOrder(v === null ? null : String(v))),
@@ -1203,17 +1207,18 @@ function App() {
   // Paused:  command-center → status → music → calendar (secondary, after status)
   const availableNotchModes = () => {
     const musicBeforeStatus = isPlaying && mediaInfo.has_media && settingsMusicModeEnabled;
-    const modes: ('command-center' | 'status' | 'music' | 'calendar' | 'shelf')[] = panelOrder
+    const modes: ('command-center' | 'status' | 'music' | 'calendar' | 'shelf' | 'clipboard')[] = panelOrder
       ? [...panelOrder]
       : musicBeforeStatus
-        ? ['command-center', 'music', 'status', 'calendar', 'shelf']
-        : ['command-center', 'status', 'music', 'calendar', 'shelf'];
+        ? ['command-center', 'music', 'status', 'calendar', 'shelf', 'clipboard']
+        : ['command-center', 'status', 'music', 'calendar', 'shelf', 'clipboard'];
     const noStatusWidgets = !panelStatus || statusWidgets.left.length + statusWidgets.right.length === 0;
     return modes.filter(m => {
       if (m === 'status' && noStatusWidgets && meruosMode !== 'status') return false;
       if (m === 'music' && (!settingsMusicModeEnabled || !mediaInfo.has_media)) return false;
       if (m === 'calendar' && !productivityEnabled) return false;
       if (m === 'shelf' && (!isNotchWindow || settingsLegacyMode || !panelShelf)) return false;
+      if (m === 'clipboard' && (!isNotchWindow || settingsLegacyMode || !panelClipboard || isLinux)) return false;
       if (m === 'command-center' && !panelControlCenter) return false;
       return true;
     });
@@ -2007,10 +2012,10 @@ function App() {
   });
 
   useEffect(() => {
-    if ((meruosMode === 'command-center' && !panelControlCenter) || (meruosMode === 'shelf' && !panelShelf)) {
+    if ((meruosMode === 'command-center' && !panelControlCenter) || (meruosMode === 'shelf' && !panelShelf) || (meruosMode === 'clipboard' && (!panelClipboard || isLinux))) {
       setMeruosMode('status');
     }
-  }, [meruosMode, panelControlCenter, panelShelf]);
+  }, [meruosMode, panelControlCenter, panelShelf, panelClipboard]);
 
   useEffect(() => {
     if (meruosMode === 'agent' && (!agentActivity || agentActivity.state === 'working' || agentActivity.state === 'tool' || agentActivity.state === 'done')) setMeruosMode('status');
@@ -2087,6 +2092,7 @@ function App() {
       : 0;
     if (meruosMode === 'agent') return 340;
     if (meruosMode === 'shelf') return Math.max(300, Math.min(120 + shelf.items.length * 70, 460), widgetsRowWidth);
+    if (meruosMode === 'clipboard') return 390;
     if (isCalendarMode) return Math.max(settingsCalendarEnabled && showClockColumn ? 480 : settingsCalendarEnabled ? 310 : 270, 140 + dualClockExtra, widgetsRowWidth);
     if (meruosMode === 'command-center' && isHovered) {
       const totalWidgets = Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2;
@@ -2127,6 +2133,7 @@ function App() {
       return Math.min(300, base + Math.max(0, lines - 2) * 16);
     }
     if (meruosMode === 'shelf') return shelf.items.length === 0 ? 96 : 176;
+    if (meruosMode === 'clipboard') return isHovered ? 320 : 36;
     if (meruosMode === 'calendar') return settingsCalendarEnabled ? (caldav.connected ? 350 : 310) : 262;
     if (meruosMode === 'command-center') {
       if (!isHovered) return 36;
@@ -2149,8 +2156,9 @@ function App() {
   };
 
   const isCalendarMode = meruosMode === 'calendar';
+  const isClipboardMode = meruosMode === 'clipboard';
   // Calendar, command center and shelf are big, dense panels; glass styles thicken the fill for them
-  const isPanelOpen = isHovered && (isCalendarMode || meruosMode === 'command-center' || meruosMode === 'shelf');
+  const isPanelOpen = isHovered && (isCalendarMode || isClipboardMode || meruosMode === 'command-center' || meruosMode === 'shelf');
 
   // Album tints the whole notch, collapsed pill included. The expanded state
   // reads --meruos-bg-expanded and the muted/border vars live on :root, so all
@@ -2220,8 +2228,8 @@ function App() {
           scaleY: 1,
           borderTopLeftRadius: isImpacted ? 0 : 18,
           borderTopRightRadius: isImpacted ? 0 : 18,
-          borderBottomLeftRadius: isCalendarMode ? 28 : 18,
-          borderBottomRightRadius: isCalendarMode ? 28 : 18,
+          borderBottomLeftRadius: isCalendarMode || isClipboardMode ? 28 : 18,
+          borderBottomRightRadius: isCalendarMode || isClipboardMode ? 28 : 18,
         }}
         onClickCapture={(e) => {
           if (!openOnClick || isHovered || isTimerFinished) return;
@@ -2931,6 +2939,10 @@ function App() {
               </AnimatePresence>
 
               <AnimatePresence>
+                {isClipboardMode && <motion.div key="clipboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><ClipboardHistory /></motion.div>}
+              </AnimatePresence>
+
+              <AnimatePresence>
                 {tourActive && (
                   <motion.div
                     key="tour"
@@ -3021,7 +3033,7 @@ function App() {
           )}
         </AnimatePresence>
 
-        <SurfaceShape edge="top" flare={isImpacted ? 13 : 0} radius={isCalendarMode ? 28 : 18} edgeRadius={18}>
+        <SurfaceShape edge="top" flare={isImpacted ? 13 : 0} radius={isCalendarMode || isClipboardMode ? 28 : 18} edgeRadius={18}>
             <AnimatePresence>
               {isMusicMode && settingsAmbienceEnabled && !settingsArtworkTheme && albumArtUrl && isHovered && !isCalendarMode && (
                 <motion.div
@@ -3053,7 +3065,7 @@ function App() {
             progress={timerProgressPercent}
             topRadius={isImpacted ? 0 : 18}
             flare={isImpacted ? 13 : 0}
-            bottomRadius={isCalendarMode ? 28 : 18}
+            bottomRadius={isCalendarMode || isClipboardMode ? 28 : 18}
             paused={!isTimerRunning}
             finished={isTimerFinished}
             title={`${formatTimerTime(timerSeconds)} (${Math.round(timerProgressRatio * 100)}%)`}

@@ -205,6 +205,8 @@ fn main() {
             attention::get_attention_windows,
             wallpaper::apply_meruos_wallpaper,
             widgets::sync_widgets,
+            clipboard::get_clipboard_history,
+            clipboard::clear_clipboard_history,
             wallpaper::get_wallpaper_backdrop,
             sync_windows_accent,
             restore_windows_accent,
@@ -249,6 +251,7 @@ fn main() {
         .setup(|app| {
             startup::mark("setup started");
             crate::utils::init_settings_cache(app.handle());
+            crate::clipboard::start(app.handle().clone());
             hotkeys::start(app.handle().clone());
             init_taskbar_marker(app.handle());
             // Crash-recovery: if a previous session was force-killed while the native

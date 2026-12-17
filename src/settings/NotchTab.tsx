@@ -15,6 +15,7 @@ import {
   Bot,
   CalendarDays,
   Inbox,
+  ClipboardList,
   History,
   ListOrdered,
   ArrowDownUp,
@@ -50,6 +51,7 @@ const PANEL_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: n
   music: Music,
   calendar: CalendarDays,
   shelf: Inbox,
+  clipboard: ClipboardList,
 };
 import { SettingRow } from "./SettingRow";
 import { SettingSection } from "./SettingSection";
@@ -61,6 +63,7 @@ import { zoneOffsetLabel } from "../dualClock";
 import type { WidgetConfig, MonitorInfo, MonitorMode } from "./types";
 import { usePerMonitor } from "./usePerMonitor";
 import { useT } from "../i18n";
+import { isLinux } from "../platform";
 
 interface NotchTabProps {
   notchEnabled: boolean;
@@ -123,6 +126,8 @@ interface NotchTabProps {
   togglePanelControlCenter: () => void;
   panelShelf: boolean;
   togglePanelShelf: () => void;
+  panelClipboard: boolean;
+  togglePanelClipboard: () => void;
   panelStatus: boolean;
   togglePanelStatus: () => void;
   panelOrder: PanelId[] | null;
@@ -208,6 +213,8 @@ export function NotchTab({
   togglePanelControlCenter,
   panelShelf,
   togglePanelShelf,
+  panelClipboard,
+  togglePanelClipboard,
   panelStatus,
   togglePanelStatus,
   panelOrder,
@@ -507,15 +514,15 @@ export function NotchTab({
 
         <SettingRow icon={ListOrdered} label={t("notch.panelOrder")} desc={t("notch.panelOrder.desc")} divider={false} stacked>
           <OrderList
-            ids={panelOrder ?? DEFAULT_PANEL_ORDER}
+            ids={(panelOrder ?? DEFAULT_PANEL_ORDER).filter((id) => !isLinux || id !== "clipboard")}
             label={(id) => t(`panel.${id}`)}
             icon={(id) => {
               const Icon = PANEL_ICONS[id] ?? Circle;
               return <Icon size={14} strokeWidth={2} />;
             }}
             onReorder={(order) => reorderPanels(order as PanelId[])}
-            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
-            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
+            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, clipboard: panelClipboard, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
+            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, clipboard: togglePanelClipboard, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
             onReset={panelOrder ? resetPanelOrder : undefined}
             resetLabel={t("notch.panelOrder.reset")}
           />

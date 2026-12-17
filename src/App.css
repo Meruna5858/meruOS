@@ -2849,3 +2849,20 @@ img {
     margin-right: 6px;
     color: var(--meruos-text-muted, rgba(255, 255, 255, 0.6));
 }
+.clipboard-history {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px 20px 16px;
+  color: var(--meruos-text, white);
+}
+.clipboard-history-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.clipboard-history-header div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.clipboard-history-header strong { font-size: 14px; font-weight: 650; }
+.clipboard-history-header span { color: var(--meruos-text-muted, #999); font-size: 11px; }
+.clipboard-history-header button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 9px; color: inherit; background: var(--meruos-surface, #ffffff12); cursor: pointer; }
+.clipboard-history-list { display: flex; flex-direction: column; gap: 6px; max-height: 232px; overflow-y: auto; }
+.clipboard-history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; color: inherit; background: var(--meruos-surface, #ffffff0c); text-align: left; cursor: pointer; }
+.clipboard-history-item:hover, .clipboard-history-header button:hover { background: var(--meruos-surface-hover, #ffffff20); }
+.clipboard-history-item span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clipboard-history-item svg { flex: 0 0 auto; opacity: .6; }
+.clipboard-history-empty { height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 9px; color: var(--meruos-text-muted, #999); font-size: 12px; }

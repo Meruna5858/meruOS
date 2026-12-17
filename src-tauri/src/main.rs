@@ -41,6 +41,7 @@ mod i18n;
 #[cfg(windows)] mod wallpaper;
 #[cfg(windows)] mod widgets;
 #[cfg(windows)] mod live_preview;
+#[cfg(windows)] mod clipboard;
 
 // Linux backend
 #[cfg(target_os = "linux")] #[path = "linux/state.rs"] mod state;

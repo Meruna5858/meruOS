@@ -175,6 +175,9 @@ export function useSettings() {
   const [panelShelf, setPanelShelf] = useState(
     () => localStorage.getItem("meruos-panel-shelf-enabled") !== "false"
   );
+  const [panelClipboard, setPanelClipboard] = useState(
+    () => localStorage.getItem("meruos-panel-clipboard-enabled") !== "false"
+  );
   const [dockTaskView, setDockTaskView] = useState(
     () => localStorage.getItem("meruos-dock-taskview-enabled") === "true"
   );
@@ -335,6 +338,7 @@ export function useSettings() {
       apply(getVal("meruos-panel-control-center-enabled"), setPanelControlCenter, (v) => v !== "false");
       apply(getVal("meruos-panel-shelf-enabled"), setPanelShelf, (v) => v !== "false");
       apply(getVal("meruos-panel-status-enabled"), setPanelStatus, (v) => v !== "false");
+      apply(getVal("meruos-panel-clipboard-enabled"), setPanelClipboard, (v) => v !== "false");
       apply(getVal("meruos-panel-order"), setPanelOrder, (v) => parsePanelOrder(v));
       apply(getVal("meruos-cc-layout"), setCcLayout, (v) => parseCcLayout(v));
       apply(getVal("meruos-dock-recycle-enabled"), setDockRecycle, readBool);
@@ -450,6 +454,7 @@ export function useSettings() {
     "meruos-panel-control-center-enabled": (v) => setPanelControlCenter(v !== false && v !== "false"),
     "meruos-panel-shelf-enabled": (v) => setPanelShelf(v !== false && v !== "false"),
     "meruos-panel-status-enabled": (v) => setPanelStatus(v !== false && v !== "false"),
+    "meruos-panel-clipboard-enabled": (v) => setPanelClipboard(v !== false && v !== "false"),
     "meruos-panel-order": (v) => setPanelOrder(parsePanelOrder(v === null ? null : String(v))),
     "meruos-cc-layout": (v) => setCcLayout(parseCcLayout(v === null ? null : String(v))),
     "meruos-dock-recycle-enabled": setDockRecycle,
@@ -922,6 +927,12 @@ export function useSettings() {
     const next = !panelShelf;
     setPanelShelf(next);
     saveSetting("meruos-panel-shelf-enabled", String(next));
+  };
+
+  const togglePanelClipboard = () => {
+    const next = !panelClipboard;
+    setPanelClipboard(next);
+    saveSetting("meruos-panel-clipboard-enabled", String(next));
   };
 
   const toggleDockTaskView = () => {
@@ -1436,6 +1447,8 @@ export function useSettings() {
     togglePanelControlCenter,
     panelShelf,
     togglePanelShelf,
+    panelClipboard,
+    togglePanelClipboard,
     panelStatus,
     togglePanelStatus,
     panelOrder,
