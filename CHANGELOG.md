@@ -8,6 +8,11 @@ Each release's notes on GitHub are taken from the section below that matches its
 - Calendar widget: a month calendar on the desktop with today highlighted, your week start, and your next events when a calendar is connected.
 - Notes widget: a sticky note on the desktop that saves itself as you type.
 - Widgets can be resized by dragging any corner; everything scales together and the size is remembered.
+- Clicking the calendar widget, or one of its days, opens the calendar on that day.
+- Day notes in the calendar: a note field at the top of the day view, and a small marker on days that have a note in the month view.
+- Analog clock style for the clock widget, and a font choice for all widgets (default, condensed, serif, monospace, soft, handwriting).
+- Settings > Widgets can change what each widget shows: seconds and date on the clock, city and condition on the weather, events and day markers on the calendar, text size and colour on the notes.
+- Settings > Widgets has an Edit switch. Widgets only move and resize while it is on, so they no longer react to the mouse on their own.
 
 ### Changed
 - Desktop widgets now follow Settings > Appearance > Style (Solid, Frosted, Liquid, Material), light or dark mode and the accent colour.

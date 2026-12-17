@@ -30,7 +30,7 @@ body,
   background:
     radial-gradient(120% 90% at 0% 0%, var(--w-glow), transparent 70%),
     var(--w-fill);
-  cursor: grab;
+  cursor: default;
 }
 
 /* The card follows Settings > Appearance > Style, like the notch and dock do. */
@@ -95,7 +95,14 @@ body,
     inset 0 -10px 24px rgba(255, 255, 255, 0.2);
 }
 
-.widget:active {
+/* Edit mode (Settings > Widgets): dashed outline, drag to move, corners to resize. */
+.widget.editing {
+  cursor: grab;
+  outline: 2px dashed var(--meruos-accent, #7a3df0);
+  outline-offset: -3px;
+}
+
+.widget.editing:active {
   cursor: grabbing;
 }
 
@@ -105,8 +112,25 @@ body,
 
 /* Calendar buttons and the notes field are the only parts that take the mouse. */
 .widget .widget-btn,
-.widget .widget-notes-text {
+.widget .widget-notes-text,
+.widget:not(.editing) .widget-cal-day {
   pointer-events: auto;
+}
+
+/* The calendar card opens the calendar when it is clicked (not while editing). */
+.widget-calendar:not(.editing) {
+  cursor: pointer;
+}
+
+.widget-cal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.widget:not(.editing) .widget-cal-day:hover:not(.today) {
+  background: var(--w-chip);
 }
 
 .widget-time {
@@ -332,12 +356,21 @@ body,
   border-radius: 3px;
 }
 
-/* Corner handles for resizing. Invisible, but the cursor changes over them. */
+/* Corner handles for resizing, shown only in edit mode. */
 .widget-grip {
   position: fixed;
   z-index: 10;
   width: 22px;
   height: 22px;
+}
+
+.widget-grip::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--meruos-accent, #7a3df0);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
 .grip-NorthWest {
@@ -362,4 +395,142 @@ body,
   bottom: 0;
   left: 0;
   cursor: nesw-resize;
+}
+
+/* Notes options: text size and a tint for the note area */
+.widget-notes-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  --note-tint: var(--w-chip);
+}
+
+.widget-notes-body.size-small .widget-notes-text {
+  font-size: 12px;
+}
+
+.widget-notes-body.size-large .widget-notes-text {
+  font-size: 17px;
+}
+
+.widget-notes-body.tint-yellow {
+  --note-tint: rgba(255, 214, 102, 0.28);
+}
+
+.widget-notes-body.tint-pink {
+  --note-tint: rgba(255, 140, 180, 0.28);
+}
+
+.widget-notes-body.tint-green {
+  --note-tint: rgba(120, 220, 150, 0.26);
+}
+
+.widget-notes-body.tint-blue {
+  --note-tint: rgba(110, 170, 255, 0.28);
+}
+
+.widget-notes-body .widget-notes-text {
+  background: var(--note-tint);
+}
+
+/* Fonts (Settings > Widgets > All widgets). Only fonts that ship with Windows. */
+.widget.font-condensed {
+  font-family: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+}
+
+.widget.font-serif {
+  font-family: "Georgia", "Cambria", serif;
+}
+
+.widget.font-mono {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+}
+
+.widget.font-soft {
+  font-family: "Candara", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.widget.font-handwriting {
+  font-family: "Segoe Print", "Ink Free", "Comic Sans MS", cursive;
+}
+
+.widget.font-mono .widget-time {
+  letter-spacing: -3px;
+}
+
+/* Analog clock */
+.widget-analog {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+}
+
+.widget-analog-face {
+  flex: none;
+  height: 100%;
+  max-height: 124px;
+  aspect-ratio: 1;
+}
+
+.widget-analog-face .face-ring {
+  fill: var(--w-chip);
+  stroke: var(--meruos-border, rgba(255, 255, 255, 0.2));
+  stroke-width: 1;
+}
+
+.widget-analog-face .tick {
+  stroke: var(--meruos-text-muted, rgba(255, 255, 255, 0.55));
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.widget-analog-face .tick.major {
+  stroke: var(--meruos-text, #fff);
+  stroke-width: 2;
+}
+
+.widget-analog-face .hand {
+  stroke-linecap: round;
+  stroke: var(--meruos-text, #fff);
+}
+
+.widget-analog-face .hand.hour {
+  stroke-width: 3.6;
+}
+
+.widget-analog-face .hand.minute {
+  stroke-width: 2.4;
+}
+
+.widget-analog-face .hand.second {
+  stroke: var(--meruos-accent, #ff9f0a);
+  stroke-width: 1.2;
+}
+
+.widget-analog-face .hub {
+  fill: var(--meruos-accent, #ff9f0a);
+}
+
+.widget-analog-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.widget-analog-digital {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.widget-analog-digital small {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--meruos-text-muted, rgba(255, 255, 255, 0.55));
 }

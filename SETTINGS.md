@@ -304,6 +304,19 @@ with open(path, 'w') as f: json.dump(settings, f)
 | `meruos-widget-notes` | `true` / `false` | `false` | Shows the sticky note card on the desktop. |
 | `meruos-widget-notes-text` | string | empty | The text of the note. Saved while you type. |
 | `meruos-widget-size-clock`, `meruos-widget-size-weather`, `meruos-widget-size-calendar`, `meruos-widget-size-notes` | `"w,h"` | default size | Size of each card in screen pixels (0.7x to 2.5x the default). Saved when you drag a corner. |
+| `meruos-widget-opt-clock-seconds` / `-clock-date` | `true` / `false` | `false` / `true` | Seconds and date on the clock card. |
+| `meruos-widget-opt-clock-style` | `digital` / `analog` | `digital` | Clock face of the clock card. |
+| `meruos-widget-opt-font` | `system` / `condensed` / `serif` / `mono` / `soft` / `handwriting` | `system` | Font of every widget card. Uses fonts that come with Windows. |
+| `meruos-widget-opt-weather-city` / `-weather-condition` | `true` / `false` | `true` | City and condition text on the weather card. |
+| `meruos-widget-opt-calendar-events` / `-calendar-dots` | `true` / `false` | `true` | Upcoming events under the calendar, and dots on days with events. |
+| `meruos-widget-opt-notes-size` | `small` / `medium` / `large` | `medium` | Text size of the notes card. |
+| `meruos-widget-opt-notes-color` | `none` / `yellow` / `pink` / `green` / `blue` | `none` | Tint of the note area. |
 | `meruos-widget-pos-clock`, `meruos-widget-pos-weather`, `meruos-widget-pos-calendar`, `meruos-widget-pos-notes` | `"x,y"` | top right | Where each card sits, in screen pixels. Saved when you drag a card. |
 
 The cards follow Settings > Appearance > Style (Solid, Frosted, Liquid, Material), light or dark mode and the accent colour.
+
+## Calendar notes
+
+| Key | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `meruos-calendar-notes` | JSON string | `{}` | Your notes per day, as `{"2026-12-17": "text"}`. Written from the day view of the calendar window. |

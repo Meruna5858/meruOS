@@ -19,7 +19,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
     "appearance.color", "appearance.opacity", "appearance.saturation", "appearance.brightness", "appearance.corners",
     "appearance.scale", "appearance.glassWallpaper", "appearance.syncWindowsAccent",
   ]),
-  ...(!isLinux ? group("widgets", ["widgets.clock", "widgets.weather", "widgets.calendar", "widgets.notes"]) : []),
+  ...(!isLinux ? group("widgets", ["widgets.clock", "widgets.weather", "widgets.calendar", "widgets.notes", "widgets.edit", "widgets.opt.font", "widgets.opt.clock.style", "widgets.opt.clock.seconds", "widgets.opt.clock.date", "widgets.opt.weather.city", "widgets.opt.weather.condition", "widgets.opt.calendar.events", "widgets.opt.calendar.dots", "widgets.opt.notes.size", "widgets.opt.notes.color"]) : []),
   ...group("notch", [
     "notch.behavior", "notch.calendar", "notch.calendarSync", "notch.timer", "notch.timerSound", "notch.timerProgress",
     "notch.stopwatch", "notch.dualClock", "notch.date", "notch.dateFormat", "notch.datePosition", "notch.musicMode", "notch.compactMode", "notch.mediaLayout", "notch.artworkTheme",

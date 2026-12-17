@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Effect, EffectState } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
-import { emit } from "@tauri-apps/api/event";
+import { emit, listen } from "@tauri-apps/api/event";
 import { Check, ChevronLeft, ChevronRight, Plus, RefreshCw, Settings as SettingsIcon } from "lucide-react";
 import { WindowControls } from "./components/WindowControls";
 import { initTheme } from "./theme";
@@ -71,6 +71,69 @@ function readHidden(): Set<string> {
   }
 }
 
+// Day notes: free text per day, kept in one setting as {"2026-12-17": "text"}.
+const NOTES_KEY = "meruos-calendar-notes";
+const GOTO_KEY = "meruos-calendar-goto";
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+function parseNotes(raw: unknown): Record<string, string> {
+  try {
+    const value = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!value || typeof value !== "object") return {};
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([, v]) => typeof v === "string" && v.trim()) as [string, string][]);
+  } catch {
+    return {};
+  }
+}
+
+function useDayNotes() {
+  const [notes, setNotes] = useState<Record<string, string>>(() => parseNotes(localStorage.getItem(NOTES_KEY)));
+  const timer = useRef<number | undefined>(undefined);
+
+  // The settings file is the source of truth; local storage only makes the first paint instant.
+  useEffect(() => {
+    invoke<Record<string, unknown>>("load_settings")
+      .then((all) => {
+        if (all?.[NOTES_KEY] != null) setNotes(parseNotes(all[NOTES_KEY]));
+      })
+      .catch(() => {});
+  }, []);
+
+  const setNote = (day: Date, text: string) => {
+    setNotes((prev) => {
+      const next = { ...prev };
+      if (text.trim()) next[dayKey(day)] = text;
+      else delete next[dayKey(day)];
+      const json = JSON.stringify(next);
+      remember(NOTES_KEY, json);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
+        invoke("save_setting", { key: NOTES_KEY, value: json }).catch(() => {});
+      }, 500);
+      return next;
+    });
+  };
+
+  return { notes, setNote };
+}
+
+const NotesContext = createContext<{ notes: Record<string, string>; setNote: (day: Date, text: string) => void }>({ notes: {}, setNote: () => {} });
+
+function DayNote({ day }: { day: Date }) {
+  const t = useT();
+  const { notes, setNote } = useContext(NotesContext);
+  const key = dayKey(day);
+  return (
+    <textarea
+      className="cw-note"
+      value={notes[key] ?? ""}
+      placeholder={t("calendar.notePlaceholder")}
+      spellCheck={false}
+      onChange={(e) => setNote(day, e.target.value)}
+    />
+  );
+}
+
 function colorStyle(e: CalEvent): React.CSSProperties {
   return { ["--c" as string]: e.color ?? "var(--meruos-text, #fff)" };
 }
@@ -90,6 +153,29 @@ function CalendarWindow() {
   const hour12 = localStorage.getItem("meruos-time-format-24h") !== "true";
 
   useEffect(() => initTheme(), []);
+
+  const dayNotes = useDayNotes();
+
+  // The calendar widget on the desktop opens this window on the day that was clicked. The day is left
+  // in local storage for a window that is still starting, and sent as an event to one that is open.
+  useEffect(() => {
+    const go = (ms: number) => {
+      if (!Number.isFinite(ms)) return;
+      setAnchor(startOfDay(new Date(ms)));
+      setViewState("day");
+    };
+    try {
+      const saved = Number(localStorage.getItem(GOTO_KEY));
+      if (saved) go(saved);
+      localStorage.removeItem(GOTO_KEY);
+    } catch {
+      /* the event below still works */
+    }
+    const unlisten = listen<number>("calendar-goto", (e) => go(Number(e.payload)));
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, []);
 
   useEffect(() => {
     appWindow.setEffects({ effects: [Effect.Acrylic], state: EffectState.Active, color: [10, 10, 15, 20] }).catch(() => {})
@@ -218,6 +304,7 @@ function CalendarWindow() {
         <main className="cw-main">
           {(
             <EditEvent.Provider value={(e) => setEditing(draftFromEvent(e))}>
+            <NotesContext.Provider value={dayNotes}>
               <div className="cw-toolbar">
                 <div className="cw-heading">{title}</div>
                 <div className="cw-controls">
@@ -273,6 +360,7 @@ function CalendarWindow() {
                 {view === "day" && <DayView day={anchor} events={events} time={time} />}
                 {view === "agenda" && <AgendaView today={today} events={events} time={time} onOpen={openDay} />}
               </div>
+            </NotesContext.Provider>
             </EditEvent.Provider>
           )}
         </main>
@@ -330,6 +418,7 @@ function MonthView({ anchor, today, events, time, onSelect, onOpen }: MonthProps
   const gridRef = useRef<HTMLDivElement>(null);
   const [rowHeight, setRowHeight] = useState(90);
   const [hover, setHover] = useState<HoverCard | null>(null);
+  const { notes } = useContext(NotesContext);
 
   useEffect(() => {
     const el = gridRef.current;
@@ -401,6 +490,7 @@ function MonthView({ anchor, today, events, time, onSelect, onOpen }: MonthProps
               onMouseLeave={() => setHover(null)}
             >
               <DayNumber day={day} today={today} muted={!inMonth} />
+              {notes[dayKey(day)] && <span className="cw-note-mark" title={notes[dayKey(day)]} />}
               <div className="cw-cell-events">
                 {shown.map((e, i) => (
                   <Chip key={`${e.uid}-${e.start}-${i}`} event={e} />
@@ -474,9 +564,10 @@ function DayView({ day, events, time }: { day: Date; events: CalEvent[]; time: (
   const list = eventsOn(events, day);
   const [nowMs] = useState(() => Date.now());
   const edit = useContext(EditEvent);
-  if (list.length === 0) return <div className="cw-empty-day">{t("calendar.nothingPlanned")}</div>;
   return (
     <div className="cw-list">
+      <DayNote day={day} />
+      {list.length === 0 && <div className="cw-empty-day">{t("calendar.nothingPlanned")}</div>}
       {list.map((e, i) => {
         const live = !e.allDay && e.start <= nowMs && e.end > nowMs;
         return (

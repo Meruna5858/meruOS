@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { initTheme } from "./theme";
 import { dateLocale, useT, weekdayNames } from "./i18n";
 import { daysSinceWeekStart, useWeekStart } from "./weekStart";
 import { useCaldav } from "./hooks/useCaldav";
+import { useSettingsSync } from "./hooks/useSettingsSync";
 import { useWeather } from "./hooks/useWeather";
 
 // A desktop widget is a small window; its label ("widget-clock", "widget-weather") says which one it is.
@@ -19,6 +21,21 @@ const BASE: Record<string, [number, number]> = {
   calendar: [300, 330],
   notes: [260, 240],
 };
+
+// Per-widget choices from Settings > Widgets (meruos-widget-opt-*). They follow changes live.
+function useOpt(name: string, fallback: string): string {
+  const key = `meruos-widget-opt-${name}`;
+  const [value, setValue] = useState(() => localStorage.getItem(key) ?? fallback);
+  useEffect(() => {
+    invoke<Record<string, unknown>>("load_settings")
+      .then((all) => {
+        if (all?.[key] != null) setValue(String(all[key]));
+      })
+      .catch(() => {});
+  }, []);
+  useSettingsSync({ [key]: (v: unknown) => setValue(String(v)) });
+  return value;
+}
 
 type Corner = "NorthWest" | "NorthEast" | "SouthWest" | "SouthEast";
 const CORNERS: Corner[] = ["NorthWest", "NorthEast", "SouthWest", "SouthEast"];
@@ -35,9 +52,30 @@ function useScale(): number {
   return scale;
 }
 
+function AnalogFace({ now, seconds }: { now: Date; seconds: boolean }) {
+  const s = now.getSeconds();
+  const m = now.getMinutes() + s / 60;
+  const h = (now.getHours() % 12) + m / 60;
+  return (
+    <svg className="widget-analog-face" viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle className="face-ring" r="47" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <line key={i} className={i % 3 === 0 ? "tick major" : "tick"} x1="0" y1={i % 3 === 0 ? -38 : -41} x2="0" y2="-44" transform={`rotate(${i * 30})`} />
+      ))}
+      <line className="hand hour" x1="0" y1="4" x2="0" y2="-24" transform={`rotate(${h * 30})`} />
+      <line className="hand minute" x1="0" y1="6" x2="0" y2="-36" transform={`rotate(${m * 6})`} />
+      {seconds && <line className="hand second" x1="0" y1="10" x2="0" y2="-40" transform={`rotate(${s * 6})`} />}
+      <circle className="hub" r="2.6" />
+    </svg>
+  );
+}
+
 function ClockWidget() {
   const [now, setNow] = useState(() => new Date());
   const [hour24, setHour24] = useState(() => localStorage.getItem("meruos-time-format-24h") === "true");
+  const seconds = useOpt("clock-seconds", "false") === "true";
+  const showDate = useOpt("clock-date", "true") !== "false";
+  const analog = useOpt("clock-style", "digital") === "analog";
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -51,11 +89,27 @@ function ClockWidget() {
   }, []);
 
   const locale = dateLocale();
-  const parts = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: !hour24 }).formatToParts(now);
+  const parts = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", ...(seconds ? { second: "2-digit" as const } : {}), hour12: !hour24 }).formatToParts(now);
   const clock = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
   const period = parts.find((p) => p.type === "dayPeriod")?.value ?? "";
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(now);
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(now);
+
+  if (analog) {
+    return (
+      <div className="widget-analog">
+        <AnalogFace now={now} seconds={seconds} />
+        <div className="widget-analog-text">
+          <div className="widget-line">{weekday}</div>
+          {showDate && <div className="widget-sub">{date}</div>}
+          <div className="widget-analog-digital">
+            {clock}
+            {period && <small>{period}</small>}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -64,7 +118,7 @@ function ClockWidget() {
         {period && <small>{period}</small>}
       </div>
       <div className="widget-line">{weekday}</div>
-      <div className="widget-sub">{date}</div>
+      {showDate && <div className="widget-sub">{date}</div>}
     </>
   );
 }
@@ -73,6 +127,8 @@ function WeatherWidget() {
   const t = useT();
   const { temperature, weatherCondition, weatherIcon: Icon, cityName } = useWeather(true);
 
+  const showCity = useOpt("weather-city", "true") !== "false";
+  const showCondition = useOpt("weather-condition", "true") !== "false";
   const key = `weather.condition.${weatherCondition.toLowerCase().replace(/ /g, "")}`;
   const translated = weatherCondition ? t(key) : "";
   const condition = translated && translated !== key ? translated : weatherCondition;
@@ -85,8 +141,8 @@ function WeatherWidget() {
           <span>{temperature === null ? "–" : `${Math.round(temperature)}°`}</span>
         </div>
       </div>
-      <div className="widget-line">{condition || t("widgets.weather.waiting")}</div>
-      <div className="widget-sub">{cityName}</div>
+      {showCondition && <div className="widget-line">{condition || t("widgets.weather.waiting")}</div>}
+      {showCity && <div className="widget-sub">{cityName}</div>}
     </>
   );
 }
@@ -94,7 +150,20 @@ function WeatherWidget() {
 const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-function CalendarWidget() {
+// Opens the calendar window on a day. The day goes through local storage for a window that is still
+// starting and through an event for one that is already open.
+function openCalendar(day: Date) {
+  const ms = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+  try {
+    localStorage.setItem("meruos-calendar-goto", String(ms));
+  } catch {
+    /* the event still works */
+  }
+  invoke("open_calendar_window").catch(() => {});
+  setTimeout(() => emit("calendar-goto", ms).catch(() => {}), 600);
+}
+
+function CalendarWidget({ editing }: { editing: boolean }) {
   const t = useT();
   const weekStart = useWeekStart();
   const caldav = useCaldav();
@@ -115,13 +184,16 @@ function CalendarWidget() {
     return Array.from({ length: total }, (_, i) => new Date(shown.getFullYear(), shown.getMonth(), 1 - lead + i));
   }, [shown.getFullYear(), shown.getMonth(), weekStart]);
 
+  const showEvents = useOpt("calendar-events", "true") !== "false";
+  const showDots = useOpt("calendar-dots", "true") !== "false";
   const hasEvent = (day: Date) => {
+    if (!showDots) return false;
     const from = day.getTime();
     const to = from + 86400000;
     return caldav.events.some((e) => e.start < to && e.end > from);
   };
 
-  const upcoming = caldav.connected
+  const upcoming = caldav.connected && showEvents
     ? caldav.events.filter((e) => e.end > now.getTime()).sort((a, b) => a.start - b.start).slice(0, 2)
     : [];
   const when = (e: { start: number; allDay: boolean }) => {
@@ -132,20 +204,25 @@ function CalendarWidget() {
     return e.allDay ? day : `${day} ${d.toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" })}`;
   };
 
+  const stop = (fn: () => void) => (e: ReactMouseEvent) => {
+    e.stopPropagation();
+    fn();
+  };
+
   return (
-    <>
+    <div className="widget-cal-body" onClick={() => !editing && openCalendar(offset === 0 ? now : shown)}>
       <div className="widget-cal-head">
         <span className="widget-line">{shown.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" })}</span>
         <span className="widget-cal-nav">
           {offset !== 0 && (
-            <button className="widget-btn" onClick={() => setOffset(0)}>
+            <button className="widget-btn" onClick={stop(() => setOffset(0))}>
               {t("calendar.today")}
             </button>
           )}
-          <button className="widget-btn" onClick={() => setOffset(offset - 1)} aria-label={t("calendar.previous")}>
+          <button className="widget-btn" onClick={stop(() => setOffset(offset - 1))} aria-label={t("calendar.previous")}>
             &#8249;
           </button>
-          <button className="widget-btn" onClick={() => setOffset(offset + 1)} aria-label={t("calendar.next")}>
+          <button className="widget-btn" onClick={stop(() => setOffset(offset + 1))} aria-label={t("calendar.next")}>
             &#8250;
           </button>
         </span>
@@ -162,7 +239,7 @@ function CalendarWidget() {
             .filter(Boolean)
             .join(" ");
           return (
-            <span key={day.getTime()} className={cls}>
+            <span key={day.getTime()} className={cls} onClick={stop(() => !editing && openCalendar(day))}>
               {day.getDate()}
             </span>
           );
@@ -179,7 +256,7 @@ function CalendarWidget() {
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -189,6 +266,8 @@ function NotesWidget() {
   const t = useT();
   const [text, setText] = useState(() => localStorage.getItem(NOTES_KEY) ?? "");
   const timer = useRef<number | undefined>(undefined);
+  const size = useOpt("notes-size", "medium");
+  const color = useOpt("notes-color", "none");
 
   // The settings file is the source of truth; local storage only makes the first paint instant.
   useEffect(() => {
@@ -214,7 +293,7 @@ function NotesWidget() {
   };
 
   return (
-    <>
+    <div className={`widget-notes-body size-${size} tint-${color}`}>
       <div className="widget-notes-head">{t("widgets.notes.title")}</div>
       <textarea
         className="widget-notes-text"
@@ -223,13 +302,22 @@ function NotesWidget() {
         spellCheck={false}
         onChange={(e) => change(e.target.value)}
       />
-    </>
+    </div>
   );
 }
 
 export default function Widget() {
   useEffect(() => initTheme(), []);
   const scale = useScale();
+  const font = useOpt("font", "system");
+  // Moving and resizing only works while "Edit" is on in Settings > Widgets.
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    const unlisten = listen<boolean>("widget-edit", (e) => setEditing(e.payload === true));
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, []);
 
   const resize = (corner: Corner) => (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
@@ -239,15 +327,15 @@ export default function Widget() {
 
   return (
     <>
-      {/* The whole card drags the window: children ignore the mouse so the drag region gets it. */}
+      {/* While editing, the whole card drags the window: children ignore the mouse so the drag region gets it. */}
       <div
-        className={`widget widget-${kind}`}
-        data-tauri-drag-region
+        className={`widget widget-${kind} font-${font}${editing ? " editing" : ""}`}
+        {...(editing ? { "data-tauri-drag-region": true } : {})}
         style={{ ["--s" as string]: scale, width: `${100 / scale}vw`, height: `${100 / scale}vh` }}
       >
-        {kind === "weather" ? <WeatherWidget /> : kind === "calendar" ? <CalendarWidget /> : kind === "notes" ? <NotesWidget /> : <ClockWidget />}
+        {kind === "weather" ? <WeatherWidget /> : kind === "calendar" ? <CalendarWidget editing={editing} /> : kind === "notes" ? <NotesWidget /> : <ClockWidget />}
       </div>
-      {CORNERS.map((corner) => (
+      {editing && CORNERS.map((corner) => (
         <span key={corner} className={`widget-grip grip-${corner}`} onPointerDown={resize(corner)} />
       ))}
     </>
