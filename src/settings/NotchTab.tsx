@@ -16,6 +16,7 @@ import {
   CalendarDays,
   Inbox,
   ClipboardList,
+  Bell,
   History,
   ListOrdered,
   ArrowDownUp,
@@ -52,6 +53,7 @@ const PANEL_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: n
   calendar: CalendarDays,
   shelf: Inbox,
   clipboard: ClipboardList,
+  notifications: Bell,
 };
 import { SettingRow } from "./SettingRow";
 import { SettingSection } from "./SettingSection";
@@ -128,6 +130,8 @@ interface NotchTabProps {
   togglePanelShelf: () => void;
   panelClipboard: boolean;
   togglePanelClipboard: () => void;
+  panelNotifications: boolean;
+  togglePanelNotifications: () => void;
   panelStatus: boolean;
   togglePanelStatus: () => void;
   panelOrder: PanelId[] | null;
@@ -215,6 +219,8 @@ export function NotchTab({
   togglePanelShelf,
   panelClipboard,
   togglePanelClipboard,
+  panelNotifications,
+  togglePanelNotifications,
   panelStatus,
   togglePanelStatus,
   panelOrder,
@@ -521,8 +527,8 @@ export function NotchTab({
               return <Icon size={14} strokeWidth={2} />;
             }}
             onReorder={(order) => reorderPanels(order as PanelId[])}
-            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, clipboard: panelClipboard, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
-            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, clipboard: togglePanelClipboard, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
+            enabled={(id) => ({ "command-center": panelControlCenter, status: panelStatus, shelf: panelShelf, clipboard: panelClipboard, notifications: panelNotifications, music: musicModeEnabled, calendar: calendarEnabled } as Record<string, boolean>)[id] ?? true}
+            onToggle={(id) => ({ "command-center": togglePanelControlCenter, status: togglePanelStatus, shelf: togglePanelShelf, clipboard: togglePanelClipboard, notifications: togglePanelNotifications, music: toggleMusicMode, calendar: toggleCalendar } as Record<string, () => void>)[id]?.()}
             onReset={panelOrder ? resetPanelOrder : undefined}
             resetLabel={t("notch.panelOrder.reset")}
           />

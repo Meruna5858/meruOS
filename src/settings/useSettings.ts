@@ -84,7 +84,7 @@ export function useSettings() {
   const [musicCompactNotch, setMusicCompactNotch] = useState(true);
   const [agentApi, setAgentApi] = useState(() => localStorage.getItem("meruos-agent-api") === "true");
   const [notchScrollVolume, setNotchScrollVolume] = useState(
-    () => localStorage.getItem("meruos-notch-scroll-volume") === "true"
+    () => localStorage.getItem("meruos-notch-scroll-volume") !== "false"
   );
   const [rememberMode, setRememberMode] = useState(
     () => localStorage.getItem("meruos-notch-remember-mode") === "true"
@@ -177,6 +177,9 @@ export function useSettings() {
   );
   const [panelClipboard, setPanelClipboard] = useState(
     () => localStorage.getItem("meruos-panel-clipboard-enabled") !== "false"
+  );
+  const [panelNotifications, setPanelNotifications] = useState(
+    () => localStorage.getItem("meruos-panel-notifications-enabled") !== "false"
   );
   const [dockTaskView, setDockTaskView] = useState(
     () => localStorage.getItem("meruos-dock-taskview-enabled") === "true"
@@ -304,7 +307,7 @@ export function useSettings() {
       apply(getVal("meruos-notch-date-position"), setDatePosition, parseNotchDatePosition);
       apply(getVal("meruos-music-mode-enabled"), setMusicModeEnabled, readBool);
       apply(getVal("meruos-music-compact-notch"), setMusicCompactNotch, readBool);
-      apply(getVal("meruos-notch-scroll-volume"), setNotchScrollVolume, (v) => v === "true");
+      apply(getVal("meruos-notch-scroll-volume"), setNotchScrollVolume, (v) => v !== "false");
       apply(getVal("meruos-agent-api"), setAgentApi, (v) => v === "true");
       apply(getVal("meruos-shelf-persist"), setShelfPersist, (v) => v === "true");
       apply(getVal("meruos-notch-remember-mode"), setRememberMode, (v) => v === "true");
@@ -339,6 +342,7 @@ export function useSettings() {
       apply(getVal("meruos-panel-shelf-enabled"), setPanelShelf, (v) => v !== "false");
       apply(getVal("meruos-panel-status-enabled"), setPanelStatus, (v) => v !== "false");
       apply(getVal("meruos-panel-clipboard-enabled"), setPanelClipboard, (v) => v !== "false");
+      apply(getVal("meruos-panel-notifications-enabled"), setPanelNotifications, (v) => v !== "false");
       apply(getVal("meruos-panel-order"), setPanelOrder, (v) => parsePanelOrder(v));
       apply(getVal("meruos-cc-layout"), setCcLayout, (v) => parseCcLayout(v));
       apply(getVal("meruos-dock-recycle-enabled"), setDockRecycle, readBool);
@@ -455,6 +459,7 @@ export function useSettings() {
     "meruos-panel-shelf-enabled": (v) => setPanelShelf(v !== false && v !== "false"),
     "meruos-panel-status-enabled": (v) => setPanelStatus(v !== false && v !== "false"),
     "meruos-panel-clipboard-enabled": (v) => setPanelClipboard(v !== false && v !== "false"),
+    "meruos-panel-notifications-enabled": (v) => setPanelNotifications(v !== false && v !== "false"),
     "meruos-panel-order": (v) => setPanelOrder(parsePanelOrder(v === null ? null : String(v))),
     "meruos-cc-layout": (v) => setCcLayout(parseCcLayout(v === null ? null : String(v))),
     "meruos-dock-recycle-enabled": setDockRecycle,
@@ -933,6 +938,12 @@ export function useSettings() {
     const next = !panelClipboard;
     setPanelClipboard(next);
     saveSetting("meruos-panel-clipboard-enabled", String(next));
+  };
+
+  const togglePanelNotifications = () => {
+    const next = !panelNotifications;
+    setPanelNotifications(next);
+    saveSetting("meruos-panel-notifications-enabled", String(next));
   };
 
   const toggleDockTaskView = () => {
@@ -1449,6 +1460,8 @@ export function useSettings() {
     togglePanelShelf,
     panelClipboard,
     togglePanelClipboard,
+    panelNotifications,
+    togglePanelNotifications,
     panelStatus,
     togglePanelStatus,
     panelOrder,

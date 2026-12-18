@@ -25,6 +25,8 @@ import { NotchShelf, useShelf } from "./components/NotchShelf";
 import { parseCcLayout, parsePanelOrder, resolveCcLayout, type CcKind } from "./panelOrder";
 import { isLinux } from "./platform";
 import { ClipboardHistory } from "./ClipboardHistory";
+import { NotificationCenter } from "./NotificationCenter";
+import { notify, onNotify, useCalendarReminders, useNotifications, type AppNotification } from "./notifications";
 import { NotchProgressBorder } from "./components/NotchProgressBorder";
 import { SurfaceShape } from "./components/SurfaceShape";
 import { playAgentSound } from "./agentSounds";
@@ -439,6 +441,7 @@ function App() {
     // Trigger pulse when dropping below threshold while discharging
     if (hasBattery && isReady && batteryLevel <= lowBatteryThreshold && !isCharging && !lowBatteryPulseShownRef.current) {
       setShowLowBatteryPulse(true);
+      notify({ id: `battery-low-${Math.floor(Date.now() / 3600000)}`, kind: 'battery', tone: 'warn', title: t("battery.low"), body: `${batteryLevel}%`, silent: true });
       if (notchMode === 'peek') triggerEventPeek(5000);
       lowBatteryPulseShownRef.current = true;
       setTimeout(() => setShowLowBatteryPulse(false), 5000);
@@ -517,6 +520,7 @@ function App() {
         return;
       }
       setShowUpdatePulse(true);
+      notify({ id: `update-${event.payload.version ?? 'new'}`, kind: 'update', tone: 'good', title: t("battery.updateAvailable"), body: event.payload.version ? `v${event.payload.version}` : undefined, silent: true });
       if (notchMode === 'peek') triggerEventPeek(6000);
       if (updatePulseTimerRef.current) clearTimeout(updatePulseTimerRef.current);
       updatePulseTimerRef.current = setTimeout(() => {
@@ -568,7 +572,7 @@ function App() {
   const dockModeInitial = useRef(true);
   const notchModeInitial = useRef(true);
 
-  const [meruosMode, setMeruosMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'clipboard' | 'agent'>('status');
+  const [meruosMode, setMeruosMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'clipboard' | 'notifications' | 'agent'>('status');
   const [tourActive, setTourActive] = useState(false);
 
   const isAnyInteraction = isHovered || isNotchHovered || isEdgeHovered;
@@ -733,7 +737,7 @@ function App() {
   const productivityEnabled = settingsCalendarEnabled || showClockColumn;
   const [settingsMusicModeEnabled, setSettingsMusicModeEnabled] = useState(() => localStorage.getItem("meruos-music-mode-enabled") !== "false");
   const [settingsMusicCompactNotch, setSettingsMusicCompactNotch] = useState(() => localStorage.getItem("meruos-music-compact-notch") !== "false");
-  const [settingsScrollVolume, setSettingsScrollVolume] = useState(() => localStorage.getItem("meruos-notch-scroll-volume") === "true");
+  const [settingsScrollVolume, setSettingsScrollVolume] = useState(() => localStorage.getItem("meruos-notch-scroll-volume") !== "false");
   const [reversePanelScroll, setReversePanelScroll] = useState(() => localStorage.getItem("meruos-notch-scroll-direction") === "up");
   const [openOnClick, setOpenOnClick] = useState(() => localStorage.getItem("meruos-notch-open") === "click");
   const [settingsShelfPersist, setSettingsShelfPersist] = useState(() => localStorage.getItem("meruos-shelf-persist") === "true");
@@ -741,6 +745,7 @@ function App() {
   const [panelControlCenter, setPanelControlCenter] = useState(() => localStorage.getItem("meruos-panel-control-center-enabled") !== "false");
   const [panelShelf, setPanelShelf] = useState(() => localStorage.getItem("meruos-panel-shelf-enabled") !== "false");
   const [panelClipboard, setPanelClipboard] = useState(() => localStorage.getItem("meruos-panel-clipboard-enabled") !== "false");
+  const [panelNotifications, setPanelNotifications] = useState(() => localStorage.getItem("meruos-panel-notifications-enabled") !== "false");
   const [panelStatus, setPanelStatus] = useState(() => localStorage.getItem("meruos-panel-status-enabled") !== "false");
   const [panelOrder, setPanelOrder] = useState(() => parsePanelOrder(localStorage.getItem("meruos-panel-order")));
   const [ccLayout, setCcLayout] = useState(() => parseCcLayout(localStorage.getItem("meruos-cc-layout")));
@@ -838,7 +843,7 @@ function App() {
       const offset = Number(getVal("meruos-notch-offset")) || 0;
       localStorage.setItem("meruos-notch-offset", String(offset));
       setNotchOffset(offset);
-      const scrollVolume = getVal("meruos-notch-scroll-volume") === "true";
+      const scrollVolume = String(getVal("meruos-notch-scroll-volume")) !== "false";
       localStorage.setItem("meruos-notch-scroll-volume", String(scrollVolume));
       setSettingsScrollVolume(scrollVolume);
 
@@ -996,6 +1001,7 @@ function App() {
       "meruos-notch-remember-mode": setSettingsRememberMode,
       "meruos-panel-control-center-enabled": (v) => setPanelControlCenter(v !== false && v !== "false"),
       "meruos-panel-clipboard-enabled": (v) => setPanelClipboard(v !== false && v !== "false"),
+      "meruos-panel-notifications-enabled": (v) => setPanelNotifications(v !== false && v !== "false"),
       "meruos-panel-shelf-enabled": (v) => setPanelShelf(v !== false && v !== "false"),
       "meruos-panel-status-enabled": (v) => setPanelStatus(v !== false && v !== "false"),
       "meruos-panel-order": (v) => setPanelOrder(parsePanelOrder(v === null ? null : String(v))),
@@ -1194,6 +1200,38 @@ function App() {
   }, [ccView, isHovered, meruosMode]);
   const caldav = useCaldav();
 
+  // Notifications: reminders, a card in the notch when one arrives, and the unread count for the bell.
+  const { unread: unreadNotifications } = useNotifications();
+  const [notifyToast, setNotifyToast] = useState<AppNotification | null>(null);
+  const notifyToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useCalendarReminders(caldav.events, windowLabel === 'main', t);
+  useEffect(() => {
+    return onNotify((entry) => {
+      setNotifyToast(entry);
+      if (notchMode === 'peek') triggerEventPeek(5000);
+      if (notifyToastTimerRef.current) clearTimeout(notifyToastTimerRef.current);
+      notifyToastTimerRef.current = setTimeout(() => setNotifyToast(null), 5000);
+    });
+  }, [notchMode, triggerEventPeek]);
+
+  // AI agents that need you, hit an error or finish go into the history too.
+  const prevAgentStateRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const state = agentActivity?.state;
+    const previous = prevAgentStateRef.current;
+    prevAgentStateRef.current = state;
+    if (windowLabel !== 'main' || !state || state === previous) return;
+    if (state !== 'needs_input' && state !== 'done' && state !== 'error') return;
+    notify({
+      id: `agent-${state}-${Date.now()}`,
+      kind: 'agent',
+      tone: state === 'error' ? 'warn' : state === 'done' ? 'good' : 'normal',
+      title: `${agentActivity?.name || t("agent.default")} • ${t(`agent.${state}`)}`,
+      body: agentActivity?.project || agentActivity?.detail?.slice(0, 80),
+      silent: true,
+    });
+  }, [agentActivity?.state]);
+
   // Window height is now kept constant to prevent rendering layout lag and sharp corners
 
   const wheelAccumRef = useRef(0);
@@ -1207,11 +1245,11 @@ function App() {
   // Paused:  command-center → status → music → calendar (secondary, after status)
   const availableNotchModes = () => {
     const musicBeforeStatus = isPlaying && mediaInfo.has_media && settingsMusicModeEnabled;
-    const modes: ('command-center' | 'status' | 'music' | 'calendar' | 'shelf' | 'clipboard')[] = panelOrder
+    const modes: ('command-center' | 'status' | 'music' | 'calendar' | 'shelf' | 'clipboard' | 'notifications')[] = panelOrder
       ? [...panelOrder]
       : musicBeforeStatus
-        ? ['command-center', 'music', 'status', 'calendar', 'shelf', 'clipboard']
-        : ['command-center', 'status', 'music', 'calendar', 'shelf', 'clipboard'];
+        ? ['command-center', 'music', 'status', 'calendar', 'shelf', 'clipboard', 'notifications']
+        : ['command-center', 'status', 'music', 'calendar', 'shelf', 'clipboard', 'notifications'];
     const noStatusWidgets = !panelStatus || statusWidgets.left.length + statusWidgets.right.length === 0;
     return modes.filter(m => {
       if (m === 'status' && noStatusWidgets && meruosMode !== 'status') return false;
@@ -1219,6 +1257,7 @@ function App() {
       if (m === 'calendar' && !productivityEnabled) return false;
       if (m === 'shelf' && (!isNotchWindow || settingsLegacyMode || !panelShelf)) return false;
       if (m === 'clipboard' && (!isNotchWindow || settingsLegacyMode || !panelClipboard || isLinux)) return false;
+      if (m === 'notifications' && (!isNotchWindow || settingsLegacyMode || !panelNotifications)) return false;
       if (m === 'command-center' && !panelControlCenter) return false;
       return true;
     });
@@ -1226,7 +1265,7 @@ function App() {
 
   const handleWheel = (e: React.WheelEvent) => {
     const target = e.target as HTMLElement;
-    const scroller = target.closest('.cal-scroll, .cv-list') as HTMLElement | null;
+    const scroller = target.closest('.cal-scroll, .cv-list, .clipboard-history-list') as HTMLElement | null;
     if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) return;
 
     if (!isHovered) return;
@@ -2012,10 +2051,10 @@ function App() {
   });
 
   useEffect(() => {
-    if ((meruosMode === 'command-center' && !panelControlCenter) || (meruosMode === 'shelf' && !panelShelf) || (meruosMode === 'clipboard' && (!panelClipboard || isLinux))) {
+    if ((meruosMode === 'command-center' && !panelControlCenter) || (meruosMode === 'shelf' && !panelShelf) || (meruosMode === 'clipboard' && (!panelClipboard || isLinux)) || (meruosMode === 'notifications' && !panelNotifications)) {
       setMeruosMode('status');
     }
-  }, [meruosMode, panelControlCenter, panelShelf, panelClipboard]);
+  }, [meruosMode, panelControlCenter, panelShelf, panelClipboard, panelNotifications]);
 
   useEffect(() => {
     if (meruosMode === 'agent' && (!agentActivity || agentActivity.state === 'working' || agentActivity.state === 'tool' || agentActivity.state === 'done')) setMeruosMode('status');
@@ -2092,7 +2131,7 @@ function App() {
       : 0;
     if (meruosMode === 'agent') return 340;
     if (meruosMode === 'shelf') return Math.max(300, Math.min(120 + shelf.items.length * 70, 460), widgetsRowWidth);
-    if (meruosMode === 'clipboard') return 390;
+    if (meruosMode === 'clipboard' || meruosMode === 'notifications') return 390;
     if (isCalendarMode) return Math.max(settingsCalendarEnabled && showClockColumn ? 480 : settingsCalendarEnabled ? 310 : 270, 140 + dualClockExtra, widgetsRowWidth);
     if (meruosMode === 'command-center' && isHovered) {
       const totalWidgets = Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2;
@@ -2103,6 +2142,7 @@ function App() {
       return Math.min(200 + totalWidgets * 65, 530) + dualClockExtra;
     }
     if (isMusicMode && isHovered) return mediaLayout === 'compact' ? 300 : 340;
+    if (notifyToast && !isHovered) return 280;
     if ((showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered) return 200;
 
     let w = 140 + dualClockExtra + (agentWings ? (isMusicMode ? 24 : 56) : 0);
@@ -2134,6 +2174,7 @@ function App() {
     }
     if (meruosMode === 'shelf') return shelf.items.length === 0 ? 96 : 176;
     if (meruosMode === 'clipboard') return isHovered ? 320 : 36;
+    if (meruosMode === 'notifications') return isHovered ? 330 : 36;
     if (meruosMode === 'calendar') return settingsCalendarEnabled ? (caldav.connected ? 350 : 310) : 262;
     if (meruosMode === 'command-center') {
       if (!isHovered) return 36;
@@ -2156,7 +2197,7 @@ function App() {
   };
 
   const isCalendarMode = meruosMode === 'calendar';
-  const isClipboardMode = meruosMode === 'clipboard';
+  const isClipboardMode = meruosMode === 'clipboard' || meruosMode === 'notifications';
   // Calendar, command center and shelf are big, dense panels; glass styles thicken the fill for them
   const isPanelOpen = isHovered && (isCalendarMode || isClipboardMode || meruosMode === 'command-center' || meruosMode === 'shelf');
 
@@ -2469,8 +2510,21 @@ function App() {
                   >
                     <div className="main-row">
                       <AnimatePresence mode="wait">
-                        {(showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered ? (
-                          showUpdatePulse ? (
+                        {(showPowerPulse || showLowBatteryPulse || showUpdatePulse || notifyToast) && !isHovered ? (
+                          notifyToast ? (
+                            <motion.div
+                              key="notify-pulse-view"
+                              initial={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
+                              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                              exit={{ opacity: 0, scale: 1.05, filter: "blur(4px)" }}
+                              className="power-pulse-content"
+                            >
+                              <span className="notify-pulse-icon"><BellIcon /></span>
+                              <span className="label" style={{ maxWidth: 210, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {notifyToast.title}{notifyToast.body ? ` • ${notifyToast.body}` : ""}
+                              </span>
+                            </motion.div>
+                          ) : showUpdatePulse ? (
                             <motion.div
                               key="update-pulse-view"
                               initial={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
@@ -2827,12 +2881,17 @@ function App() {
                         <TrayIcon />
                       </button>
                       <button
-                        className="cc-circular-btn"
+                        className={`cc-circular-btn${unreadNotifications > 0 ? " has-badge" : ""}`}
                         style={ccStyle("buttons", "notifications")}
                         {...tip(t("cc.notifications"))}
-                        onClick={(e) => { e.stopPropagation(); invoke("open_notification_center"); }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (panelNotifications && isNotchWindow && !settingsLegacyMode) setMeruosMode('notifications');
+                          else invoke("open_notification_center");
+                        }}
                       >
                         <BellIcon />
+                        {unreadNotifications > 0 && <span className="cc-bell-badge" />}
                       </button>
                       <button
                         className="cc-circular-btn"
@@ -2939,7 +2998,8 @@ function App() {
               </AnimatePresence>
 
               <AnimatePresence>
-                {isClipboardMode && <motion.div key="clipboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><ClipboardHistory /></motion.div>}
+                {meruosMode === 'notifications' && <motion.div key="notifications" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><NotificationCenter /></motion.div>}
+                {meruosMode === 'clipboard' && <motion.div key="clipboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><ClipboardHistory /></motion.div>}
               </AnimatePresence>
 
               <AnimatePresence>

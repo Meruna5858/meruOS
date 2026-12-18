@@ -2,6 +2,26 @@
 
 Each release's notes on GitHub are taken from the section below that matches its version.
 
+## [1.15.0]
+
+### Added
+- Notifications panel in the notch. The bell in the Control Center opens it, with a red dot while something is unread. It keeps the last 30 notifications: calendar reminders (10 minutes before and at the start), low battery, available updates, and AI agents that need you, finish or fail. Calendar reminders also pop out of the notch as a card. The panel can be turned off or reordered in Settings > Notch, and it still links to the Windows notification centre.
+
+## [1.14.3]
+
+### Changed
+- The About page footer credits Meruna5858.
+
+## [1.14.2]
+
+### Added
+- Mouse wheel over the volume and brightness sliders, the screen-edge volume and brightness bars and the music volume bar changes them. It is on by default now; Settings > Notch > Scroll on Sliders turns it off.
+
+## [1.14.1]
+
+### Fixed
+- Clipboard history: the mouse wheel now scrolls the list instead of switching notch panels, and the white scrollbar is gone to match the other panels.
+
 ## [1.14.0]
 
 ### Added

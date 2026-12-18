@@ -111,7 +111,7 @@ function MixerTile({
         onMouseDown={handleMouseDown}
         onTouchStart={(e) => volumeFromY(e.touches[0].clientY)}
         onWheel={(e) => {
-          if (localStorage.getItem("meruos-notch-scroll-volume") !== "true") return;
+          if (localStorage.getItem("meruos-notch-scroll-volume") === "false") return;
           e.stopPropagation();
           const change = e.deltaY < 0 ? 0.02 : -0.02;
           const newVol = Math.max(0, Math.min(1, Math.round((session.volume + change) * 100) / 100));
@@ -459,7 +459,7 @@ function VolumeNotch({
         <motion.div
           className="volume-notch-content-group"
           onWheel={(e) => {
-            if (localStorage.getItem("meruos-notch-scroll-volume") !== "true") return;
+            if (localStorage.getItem("meruos-notch-scroll-volume") === "false") return;
             onVolumeChange(Math.min(1, Math.max(0, Math.round((volume + (e.deltaY < 0 ? 0.02 : -0.02)) * 100) / 100)));
           }}
           initial={{ opacity: 0, x: -10 * dir }}
@@ -670,7 +670,7 @@ function BrightnessNotch({
         <motion.div
           className="brightness-notch-content-group"
           onWheel={(e) => {
-            if (localStorage.getItem("meruos-notch-scroll-volume") !== "true") return;
+            if (localStorage.getItem("meruos-notch-scroll-volume") === "false") return;
             onBrightnessChange(Math.min(100, Math.max(0, Math.round(brightness + (e.deltaY < 0 ? 2 : -2)))));
           }}
           initial={{ opacity: 0, x: side === "right" ? 10 : -10 }}
