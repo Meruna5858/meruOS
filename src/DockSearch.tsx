@@ -277,6 +277,7 @@ export default function SearchPopup({
   onClose,
   scale,
   bottom,
+  popupWidth,
   anchorX,
   viewportWidth,
   runningApps,
@@ -285,6 +286,7 @@ export default function SearchPopup({
   onClose: () => void;
   scale: number;
   bottom: number;
+  popupWidth: number;
   /** Where the Search button is, in window pixels. The popup opens above it. */
   anchorX: number | null;
   viewportWidth: number;
@@ -601,7 +603,7 @@ export default function SearchPopup({
 
   // ------------------------------------------------------------ render
 
-  const POPUP_WIDTH = 400;
+  const POPUP_WIDTH = popupWidth;
   const room = viewportWidth / (scale || 1);
   const left =
     anchorX === null
@@ -616,7 +618,7 @@ export default function SearchPopup({
       <motion.div
         ref={containerRef}
         className="add-app-popup search-popup"
-        style={{ transformOrigin: "bottom center", marginLeft: left }}
+        style={{ transformOrigin: "bottom center", marginLeft: left, width: POPUP_WIDTH, height: `min(${Math.max(POPUP_WIDTH, 300)}px, calc(100vh - 24px))` }}
         initial={{ opacity: 0, scaleY: 0 }}
         animate={{ opacity: 1, scaleY: 1 }}
         exit={{ opacity: 0, scaleY: 0, transition: { duration: 0.16, ease: "easeIn" } }}

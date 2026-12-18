@@ -66,6 +66,7 @@ export default function StartPopup({
   onClose,
   scale,
   bottom,
+  popupWidth,
   anchorX,
   viewportWidth,
   pinnedApps,
@@ -74,6 +75,7 @@ export default function StartPopup({
   onClose: () => void;
   scale: number;
   bottom: number;
+  popupWidth: number;
   /** Where the Start button is, in window pixels. The popup opens above it. */
   anchorX: number | null;
   viewportWidth: number;
@@ -205,12 +207,12 @@ export default function StartPopup({
 
   // ------------------------------------------------------------ render
 
-  const POPUP_WIDTH = 420;
+  const POPUP_WIDTH = popupWidth;
   const room = viewportWidth / (scale || 1);
   const left =
     anchorX === null
       ? 8
-      : Math.min(Math.max(8, anchorX / (scale || 1) - 34), Math.max(8, room - POPUP_WIDTH - 8));
+      : Math.min(Math.max(8, anchorX / (scale || 1) - POPUP_WIDTH / 2), Math.max(8, room - POPUP_WIDTH - 8));
 
   let lastLetter = "";
   const powerButtons: { action: PowerAction; icon: typeof Lock; label: string }[] = [
@@ -226,7 +228,7 @@ export default function StartPopup({
       <motion.div
         ref={containerRef}
         className="add-app-popup start-popup"
-        style={{ transformOrigin: "bottom left", marginLeft: left }}
+        style={{ transformOrigin: "bottom center", marginLeft: left, width: POPUP_WIDTH, height: `min(${Math.max(POPUP_WIDTH, 300)}px, calc(100vh - 24px))` }}
         initial={{ opacity: 0, scaleY: 0 }}
         animate={{ opacity: 1, scaleY: 1 }}
         exit={{ opacity: 0, scaleY: 0, transition: { duration: 0.16, ease: "easeIn" } }}

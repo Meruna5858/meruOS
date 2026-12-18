@@ -2,11 +2,11 @@
 
 Each release's notes on GitHub are taken from the section below that matches its version.
 
-## [1.13.2]
+## [1.14.0]
 
 ### Added
 - Clipboard history panel in the notch. It keeps up to 20 recent text entries in memory until meruOS closes, with controls to copy an entry again or clear the history.
-- Search and Start panels open at dock height, and a desktop music widget.
+- Search and Start panels are as wide as the dock and as tall as they are wide (square), and there is a desktop music widget.
 
 ## [1.13.1]
 

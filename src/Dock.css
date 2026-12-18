@@ -982,10 +982,10 @@ body {
 
 /* Search popup: the add-app popup's look, with a subtitle line and key hints */
 .search-popup {
-  width: 400px;
-  height: 148px;
+  height: min(440px, calc(100vh - 24px));
   max-height: calc(100vh - 24px);
   flex-shrink: 1;
+  box-sizing: border-box;
 }
 
 .search-popup .popup-apps-scroll {
@@ -1070,10 +1070,10 @@ body {
 
 /* ---- Start popup ---- */
 .start-popup {
-  width: 420px;
-  height: 174px;
+  height: min(440px, calc(100vh - 24px));
   max-height: calc(100vh - 24px);
   flex-shrink: 1;
+  box-sizing: border-box;
 }
 
 .start-popup .popup-apps-scroll {

@@ -652,6 +652,7 @@ const Dock = memo(function Dock() {
   const toastTimerRef = useRef<any>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [popupBottom, setPopupBottom] = useState(56);
+  const [dockPopupWidth, setDockPopupWidth] = useState(360);
   const [scale, setScale] = useState(() => parseFloat(localStorage.getItem("meruos-scale") || "1.0"));
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const pinnedItemsRef = useRef<AppInfo[]>([]);
@@ -1359,8 +1360,11 @@ const Dock = memo(function Dock() {
       // Clicking the button took focus from the open popup, which closed it a moment ago. That
       // click was meant to close it, so do not open it again.
       if (Date.now() - searchClosedAt.current < 300) return;
-      const rect = searchBtnRef.current?.getBoundingClientRect();
-      setSearchAnchorX(rect && rect.width > 0 ? rect.left + rect.width / 2 : null);
+      const rect = dockRef.current?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        setDockPopupWidth(rect.width / (scale || 1));
+        setSearchAnchorX(rect.left + rect.width / 2);
+      } else setSearchAnchorX(null);
       closeMenu();
       setShowAddPopup(false);
       setShowStart(false);
@@ -1370,7 +1374,7 @@ const Dock = memo(function Dock() {
     return () => {
       unlisten.then(f => f());
     };
-  }, []);
+  }, [scale]);
 
   // The Start button asks this dock to open or close its Start popup.
   useEffect(() => {
@@ -1381,8 +1385,11 @@ const Dock = memo(function Dock() {
       }
       // Same click-closes-popup guard as the Search button.
       if (Date.now() - startClosedAt.current < 300) return;
-      const rect = startBtnRef.current?.getBoundingClientRect();
-      setStartAnchorX(rect && rect.width > 0 ? rect.left + rect.width / 2 : null);
+      const rect = dockRef.current?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        setDockPopupWidth(rect.width / (scale || 1));
+        setStartAnchorX(rect.left + rect.width / 2);
+      } else setStartAnchorX(null);
       closeMenu();
       setShowAddPopup(false);
       setShowSearch(false);
@@ -1392,7 +1399,7 @@ const Dock = memo(function Dock() {
     return () => {
       unlisten.then(f => f());
     };
-  }, []);
+  }, [scale]);
 
   // Which launcher the search icon couldn't open (it fell back to Windows Search), shown for a few seconds
   const [searchNote, setSearchNote] = useState<string | null>(null);
@@ -2248,6 +2255,7 @@ const Dock = memo(function Dock() {
             onClose={closePopup}
             scale={scale}
             bottom={popupBottom}
+            popupWidth={dockPopupWidth}
             anchorX={startAnchorX}
             viewportWidth={viewportWidth}
             pinnedApps={pinnedItems}
@@ -2259,6 +2267,7 @@ const Dock = memo(function Dock() {
             onClose={closePopup}
             scale={scale}
             bottom={popupBottom}
+            popupWidth={dockPopupWidth}
             anchorX={searchAnchorX}
             viewportWidth={viewportWidth}
             runningApps={activeApps}
